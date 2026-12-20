@@ -24,8 +24,11 @@ On your machine. With your models. Across every OS and chip you own.
 ## What is nammy-cli?
 
 nammy-cli is an **agentic terminal assistant**. You describe an outcome — it plans,
-uses **92 registered tools** and **15 built-in engineering/robotics/media skills** (files,
-shell, git, docker, databases, cloud CLIs, **CapCut/Canva/Premiere-style video & photo editing**,
+uses **94 registered tools** and **18 built-in engineering/robotics/media/docs/web skills** (files,
+shell, git, docker, databases, cloud CLIs, **legacy & modern full-stack web + mobile/desktop apps**,
+**4-phase Architect → Build → Verify → Fix swarm coding**, **patents & IEEE/ACM/arXiv research papers
+with `.docx`/`.tex`/`.bib`/`.html` export**, **scholarly Research Orchestrator (arXiv, CrossRef,
+OpenAlex, PubMed + DOI verification)**, **CapCut/Canva/Premiere-style video & photo editing**,
 **Freefall/Skydive visual desktop control**, **terminal voice commands (STT/TTS)**,
 **full process management**, Universal CAD/CAE/EDA/3D, **Isaac Sim / MuJoCo / ROS 2 robotics**,
 browser, subagents, workflows), checks its own work, and iterates until the job is done.
@@ -58,7 +61,10 @@ No pipelines to configure. No plugins to hunt for. It just works.
 | 🎨 **Canvas, presets & deep research** | `/canvas` builds & opens live interactive HTML/JS artifacts in your browser, `/deep-research` synthesizes cited reports, `/preset` switches tuned profiles (`coder`, `cad`, `robotics`, `skydive`, `speed`, `deep`, `writer`) |
 | 🏗️ **Universal CAD / CAE / EDA / 3D** | SolidWorks, Siemens NX (live interactive GUI bridge), **full ANSYS v241 Workbench & multi-physics** (`/ansys`: APDL static/modal/buckling/harmonic/transient/thermal/contact, Fluent CFD RANS/CHT/VOF, CFX, CFD-Post, Icepak, SystemCoupling FSI, optiSLang, Aqwa, ACP, Additive, Motion, FENSAP-ICE, EnSight, DPF), **SIMULIA Abaqus** (`/abaqus`: CAE/Standard/Explicit generators, validator, `.sta`/`.dat`/`.msg` parser), AutoCAD, Fusion 360, Inventor, FreeCAD, Blender, OpenSCAD, KiCad, CATIA, Creo, Rhino, COMSOL, SALOME, Inkscape + pure-Python Mesh/2D (`app="auto"`) |
 | 🤖 **Robotics Sims & Edge SBC ready** | **NVIDIA Isaac Sim**, Isaac Lab, **MuJoCo** (MJCF gen/validate), Gazebo, Webots, CoppeliaSim, RViz 2, Foxglove, PlotJuggler, MATLAB/Simulink, ROS 2 scaffolding, URDF/SDF validation, FK/IK/PID/torque math, Raspberry Pi & Jetson |
-| 🧰 **92 tools & 15 built-in skills** | Files, atomic edits, full process manager (`/ps`, `/top`, kill tree, priority, launch), background tasks, cron/timers, git, docker, SQL/NoSQL, cloud CLIs, MCP, plugins, subagents, team board, artifacts, browser reader |
+| 🧰 **94 tools & 18 built-in skills** | Files, atomic edits, full process manager (`/ps`, `/top`, kill tree, priority, launch), background tasks, cron/timers, git, docker, SQL/NoSQL, cloud CLIs, MCP, plugins, subagents, team board, artifacts, browser reader |
+| 🌐 **Full-stack web & apps (old + modern)** | **23 built-in scaffolds**: `static-web`, `jquery-bootstrap`, `lamp-php`, `flask`, `django`, `express`, `fastapi`, `react`, `vue`, `sveltekit`, `nextjs`, `fullstack-ts`, `graphql-api`, `websocket-chat`, `pwa`, `react-native-expo`, `flutter`, `electron`, `tauri` (+ `node`, `python`, `rust`, `go`) |
+| ⬡ **Self-verifying Swarm Coding** | 7 built-in roles (`architect`, `coder`, `verifier`, `cad`, `writer`, `orchestrator`, `research`) — `/swarm` runs parallel Architect + Risk Analysis → Build → Independent QA Verify → Targeted Fix |
+| 📄 **Document & Research Orchestrator** | **16 doc types** (`/patent`, `/paper`, `/article`, `/doc`, `nammy-cli docs`): USPTO/EPO/PCT patent drafts + deterministic claim/abstract/antecedent-basis validator, IEEE/ACM/arXiv/Springer/Nature IMRaD papers + BibTeX/ref validator, pure-JS `.docx`/`.tex`/`.bib`/`.html` export, plus `/orchestrate` parallel search across **arXiv, CrossRef, OpenAlex, PubMed** with live DOI verification |
 | 📂 **Reads any file + vision** | Code, PDF, DOCX, PPTX, XLSX, ODT/ODS/ODP, **Jupyter `.ipynb`**, media metadata, hex binaries, and images (base64 auto-forwarded to vision models) |
 | 💾 **Local history & snapshots** | Full chat DB with `/history` switcher (`Ctrl+R` rename, resume, fork, search) + git-free `/snapshot` save/restore for **any** folder |
 | 🆓 **Free-tier BYOK ready** | Pair it with free API tiers (NVIDIA Build, Groq, OpenRouter `:free`, Gemini) — or go 100% offline with Ollama |
@@ -100,13 +106,13 @@ nammy doctor
 #    signup/API-key instructions, saves key (0600), syncs & probes live models!
 nammy login nvidia
 
-# 2. Launch the Crystal-Prism Workbench (streaming + live steering dock)
-nammy chat --stream
+# 2. Launch the Crystal-Prism Workbench directly (`nammy chat` still works as alias)
+nammy-cli --stream
 ```
 
 *(Pass `--no-browser` or `--skip-probe` to `nammy login nvidia` anytime.)*
 
-Inside chat try `/skydive <task>`, `/voice`, `/preset`, `/canvas <topic>`, `/deep-research <topic>`, `/model`, `/router on`, `/effort`, `/settings`, `/history`, `/dashboard`, `/verify [fix]`, `/snapshot`, `/doctor --deep`, `/grill-me`, `/goal <task>`, `/swarm <task>`, `/arena <prompt>`, `/cad`, or `!git status`.
+Inside chat try `/skydive <task>`, `/voice`, `/preset`, `/canvas <topic>`, `/orchestrate <topic>`, `/patent <title>`, `/paper <title>`, `/deep-research <topic>`, `/model`, `/router on`, `/effort`, `/settings`, `/history`, `/dashboard`, `/verify [fix]`, `/snapshot`, `/doctor --deep`, `/grill-me`, `/goal <task>`, `/swarm <task>`, `/arena <prompt>`, `/cad`, or `!git status`.
 Get a free API key at [build.nvidia.com](https://build.nvidia.com) and run `nammy login nvidia`.
 
 > Note: `nammy-cli` maximizes free-tier efficiency (smart routing, trimmed tool payloads, auto-compaction, output continuation across calls, automatic failover across live models). Provider-side rate limits, account availability, and credits are always controlled by NVIDIA Build.
@@ -237,8 +243,9 @@ nammy lint src/ --fix && nammy test
 
 **💬 Interactive Workbench & Live Steering**
 ```bash
-nammy chat --stream
-# startup menu: start a named new chat OR open/search/rename any previous chat
+nammy-cli
+# startup menu: start new chat, open previous chat, pick a theme, OR open settings!
+# (or pass flags directly: nammy-cli --stream · nammy-cli --resume <id> · nammy chat)
 # inside the session (pinned bottom textbox lets you steer live while busy!):
 #   /model · /router on · /effort · /verify [fix] · /snapshot · /history (Ctrl+R)
 #   /grill-me · /goal · /swarm · /arena · /doctor --deep · /cad · /exit
