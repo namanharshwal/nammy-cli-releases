@@ -1,0 +1,436 @@
+#!/usr/bin/env bash
+# ============================================================================
+# nammy-cli universal installer — Ubuntu (all), Kali (all), BlackArch/Arch (all),
+# macOS (Intel & Apple Silicon, all), Fedora, openSUSE, Alpine, WSL, Termux,
+# Raspberry Pi (Pi 1/Zero/Zero W/CM1 armv6l, Pi 2/3/4 armv7l, Pi 3/4/5/CM4/CM5 arm64),
+# and NVIDIA Jetson (TK1, Nano, TX1/TX2, Xavier, Orin, Thor across JetPack 4/5/6/7).
+#
+#   curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
+#
+# Fixes both npm E404 (not yet published on npmjs.org) and npm link EACCES
+# (/usr/lib/node_modules permission denied): installs cleanly into user space
+# (~/.local/share/nammy-cli + ~/.local/bin/nammy) with zero sudo required.
+# ============================================================================
+set -euo pipefail
+
+REPO_URL="${NAMMY_REPO_URL:-}"
+RELEASE_TARBALL_URL="${NAMMY_RELEASE_TARBALL_URL:-}"
+RELEASES_REPO="${NAMMY_RELEASES_REPO:-namanharshwal/nammy-cli-releases}"
+INSTALL_DIR="${NAMMY_INSTALL_DIR:-$HOME/.local/share/nammy-cli}"
+BIN_DIR="${NAMMY_BIN_DIR:-$HOME/.local/bin}"
+NODE_LOCAL_DIR="${NAMMY_NODE_DIR:-$HOME/.local/share/node}"
+
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+  BLUE='\033[1;34m'; GREEN='\033[1;32m'; YELLOW='\033[1;33m'; RED='\033[1;31m'; NC='\033[0m'
+else
+  BLUE=''; GREEN=''; YELLOW=''; RED=''; NC=''
+fi
+info()  { printf "${BLUE}▸${NC} %s\n" "$1"; }
+ok()    { printf "${GREEN}✓${NC} %s\n" "$1"; }
+warn()  { printf "${YELLOW}!${NC} %s\n" "$1"; }
+fail()  { printf "${RED}✗ %s${NC}\n" "$1"; exit 1; }
+
+echo ""
+echo "  ╔════════════════════════════════════════════════╗"
+echo "  ║   nammy-cli — universal cross-OS installer     ║"
+echo "  ╚════════════════════════════════════════════════╝"
+echo ""
+
+# ---- detect OS, CPU, SBC (Raspberry Pi / Jetson), glibc & package manager --
+OS_NAME="$(uname -s 2>/dev/null || echo unknown)"
+ARCH_NAME="$(uname -m 2>/dev/null || echo unknown)"
+DISTRO=""
+if [ -f /etc/os-release ]; then
+  DISTRO="$(. /etc/os-release && echo "${ID:-linux} ${VERSION_ID:-}")"
+fi
+
+BOARD_MODEL=""
+if [ -r /proc/device-tree/model ]; then
+  BOARD_MODEL="$(tr -d '\000' < /proc/device-tree/model 2>/dev/null | sed 's/[[:space:]]\+/ /g; s/^ //; s/ $//' || true)"
+elif [ -r /sys/firmware/devicetree/base/model ]; then
+  BOARD_MODEL="$(tr -d '\000' < /sys/firmware/devicetree/base/model 2>/dev/null | sed 's/[[:space:]]\+/ /g; s/^ //; s/ $//' || true)"
+fi
+
+IS_RPI=0
+IS_JETSON=0
+L4T_RELEASE=""
+if [ -r /etc/nv_tegra_release ]; then
+  IS_JETSON=1
+  L4T_RELEASE="$(head -n 1 /etc/nv_tegra_release 2>/dev/null | sed -n 's/.*R\([0-9]\+\).*REVISION:[[:space:]]*\([0-9.]\+\).*/R\1.\2/p' || true)"
+fi
+if [ -n "$BOARD_MODEL" ]; then
+  case "$BOARD_MODEL" in
+    *Jetson*|*NVIDIA*Orin*|*NVIDIA*Xavier*|*NVIDIA*Thor*|*p3767*|*p3701*|*p3668*|*p2888*|*p3448*) IS_JETSON=1 ;;
+    *Raspberry\ Pi*) IS_RPI=1 ;;
+  esac
+fi
+if [ "$IS_JETSON" = "0" ] && [ -r /proc/cpuinfo ]; then
+  if grep -qE 'BCM(2708|2709|2710|2711|2712|2835|2836|2837)|Raspberry Pi' /proc/cpuinfo 2>/dev/null; then
+    IS_RPI=1
+  fi
+fi
+
+TOTAL_MEM_MB=0
+if [ -r /proc/meminfo ]; then
+  TOTAL_MEM_KB="$(awk '/^MemTotal:/ {print $2; exit}' /proc/meminfo 2>/dev/null || echo 0)"
+  TOTAL_MEM_MB=$(( ${TOTAL_MEM_KB:-0} / 1024 ))
+fi
+
+GLIBC_OK=1
+GLIBC_VER=""
+if [ "$OS_NAME" = "Linux" ] && command -v ldd >/dev/null 2>&1; then
+  LDD_OUT="$(ldd --version 2>&1 | head -n 1 || true)"
+  case "$LDD_OUT" in
+    *musl*) GLIBC_VER="musl" ;;
+    *)
+      GLIBC_VER="$(printf '%s' "$LDD_OUT" | grep -oE '[0-9]+\.[0-9]+' | tail -n 1 || true)"
+      if [ -n "$GLIBC_VER" ]; then
+        GM="${GLIBC_VER%%.*}"
+        GN="${GLIBC_VER#*.}"
+        if [ "$GM" -lt 2 ] || { [ "$GM" -eq 2 ] && [ "$GN" -lt 28 ]; }; then
+          GLIBC_OK=0
+        fi
+      fi
+      ;;
+  esac
+fi
+
+SUDO=""
+if [ "$(id -u 2>/dev/null || echo 1)" != "0" ] && command -v sudo >/dev/null 2>&1; then
+  SUDO="sudo"
+fi
+
+detect_pm() {
+  for pm in pacman apt-get dnf zypper apk brew pkg; do
+    if command -v "$pm" >/dev/null 2>&1; then echo "$pm"; return; fi
+  done
+  echo ""
+}
+
+PM="$(detect_pm)"
+info "System: ${OS_NAME} ${ARCH_NAME}${DISTRO:+ ($DISTRO)}${PM:+ · pm: $PM}${GLIBC_VER:+ · libc: $GLIBC_VER}"
+if [ "$IS_JETSON" = "1" ]; then
+  info "Board : ${BOARD_MODEL:-NVIDIA Jetson}${L4T_RELEASE:+ (L4T $L4T_RELEASE)}"
+elif [ "$IS_RPI" = "1" ]; then
+  info "Board : ${BOARD_MODEL:-Raspberry Pi} (${ARCH_NAME})"
+fi
+
+# ---- helpers ---------------------------------------------------------------
+fetch_url() {
+  local url="$1"
+  local out="${2:-}"
+  if command -v curl >/dev/null 2>&1; then
+    if [ -n "$out" ]; then curl -fsSL "$url" -o "$out"; else curl -fsSL "$url"; fi
+  elif command -v wget >/dev/null 2>&1; then
+    if [ -n "$out" ]; then wget -qO "$out" "$url"; else wget -qO- "$url"; fi
+  else
+    return 1
+  fi
+}
+
+print_legacy_glibc_help() {
+  echo ""
+  warn "Your system ships glibc ${GLIBC_VER}, which is older than glibc 2.28 required by official Node.js 18+/20+/22+ binaries."
+  if [ "$IS_JETSON" = "1" ]; then
+    warn "This is expected on NVIDIA Jetson JetPack 4.x (L4T R32 / Ubuntu 18.04: Nano, TX1, TX2, Xavier on JP4) or TK1 (Ubuntu 14.04)."
+  elif [ "$IS_RPI" = "1" ]; then
+    warn "This is expected on legacy Raspberry Pi OS Stretch/Jessie (upgrade to Bookworm/Bullseye if possible)."
+  fi
+  echo ""
+  echo "  Recommended way to run nammy-cli on this device (zero OS breakage):"
+  echo "    docker run -it --rm --net=host \\"
+  echo "      -e NVIDIA_API_KEY=\"\$NVIDIA_API_KEY\" \\"
+  echo "      -v \"\$HOME/.nammy-cli:/root/.nammy-cli\" \\"
+  echo "      -v \"\$PWD:/work\" -w /work node:22-bookworm \\"
+  echo "      bash -lc 'curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash && nammy chat --stream'"
+  echo ""
+  echo "  Alternatives:"
+  echo "    • Upgrade OS (Jetson Xavier/Orin -> JetPack 5/6/7; Raspberry Pi -> Raspberry Pi OS Bookworm 64-bit)"
+  echo "    • Or build Node.js 20/22 from source against local glibc"
+  echo ""
+}
+
+install_node_tarball() {
+  local base_url="$1"
+  local arch_tag="$2"
+  local index_url="${base_url}/index.json"
+  local ver=""
+  local tmp_dir=""
+
+  info "Resolving latest Node.js 22 LTS tarball for linux-${arch_tag}…"
+  local index_lines=""
+  index_lines="$(fetch_url "$index_url" 2>/dev/null | tr -d '\r\n' | sed 's/},{/}\n{/g' || true)"
+  ver="$(printf '%s\n' "$index_lines" | grep -E "\"linux-${arch_tag}\"" | grep -oE '"version":[[:space:]]*"v22\.[0-9]+\.[0-9]+"' | head -n 1 | grep -oE 'v22\.[0-9]+\.[0-9]+' || true)"
+  if [ -z "$ver" ]; then
+    ver="$(printf '%s\n' "$index_lines" | grep -E "\"linux-${arch_tag}\"" | grep -oE '"version":[[:space:]]*"v20\.[0-9]+\.[0-9]+"' | head -n 1 | grep -oE 'v20\.[0-9]+\.[0-9]+' || true)"
+  fi
+  if [ -z "$ver" ]; then
+    warn "Could not resolve Node.js binary for linux-${arch_tag} from ${index_url}"
+    return 1
+  fi
+
+  local tarball="node-${ver}-linux-${arch_tag}.tar.gz"
+  local dl_url="${base_url}/${ver}/${tarball}"
+  tmp_dir="$(mktemp -d 2>/dev/null || mktemp -d -t nammy-node)"
+
+  info "Downloading ${tarball} into user space (${NODE_LOCAL_DIR})…"
+  if ! fetch_url "$dl_url" "$tmp_dir/$tarball"; then
+    rm -rf "$tmp_dir"
+    warn "Download failed: $dl_url"
+    return 1
+  fi
+
+  mkdir -p "$(dirname "$NODE_LOCAL_DIR")" "$BIN_DIR"
+  rm -rf "$NODE_LOCAL_DIR"
+  mkdir -p "$NODE_LOCAL_DIR"
+  tar -xzf "$tmp_dir/$tarball" -C "$NODE_LOCAL_DIR" --strip-components=1
+  rm -rf "$tmp_dir"
+  ln -sf "$NODE_LOCAL_DIR/bin/node" "$BIN_DIR/node"
+  [ -x "$NODE_LOCAL_DIR/bin/npm" ] && ln -sf "$NODE_LOCAL_DIR/bin/npm" "$BIN_DIR/npm"
+  [ -x "$NODE_LOCAL_DIR/bin/npx" ] && ln -sf "$NODE_LOCAL_DIR/bin/npx" "$BIN_DIR/npx"
+  export PATH="$BIN_DIR:$PATH"
+  return 0
+}
+
+# ---- ensure git (needed for GitHub source install fallback) ----------------
+ensure_git() {
+  command -v git >/dev/null 2>&1 && return 0
+  info "Installing git…"
+  case "$PM" in
+    apt-get) $SUDO apt-get update -qq && $SUDO apt-get install -y git ;;
+    pacman)  $SUDO pacman -Sy --noconfirm git ;;
+    dnf)     $SUDO dnf install -y git ;;
+    zypper)  $SUDO zypper install -y git ;;
+    apk)     $SUDO apk add --no-cache git ;;
+    brew)    brew install git ;;
+    pkg)     pkg install -y git ;;
+    *)       return 1 ;;
+  esac
+}
+
+# ---- ensure Node.js >= 18 --------------------------------------------------
+node_ok() {
+  command -v node >/dev/null 2>&1 || return 1
+  local major
+  major="$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)"
+  [ "$major" -ge 18 ]
+}
+
+install_node() {
+  # Handle Raspberry Pi ARMv6 (Pi 1, Zero, Zero W, CM1) — NodeSource does not ship armv6l
+  if [ "$OS_NAME" = "Linux" ] && [ "$ARCH_NAME" = "armv6l" ]; then
+    if [ "$GLIBC_OK" = "0" ]; then
+      print_legacy_glibc_help
+      fail "Node.js 18+ cannot use prebuilt armv6l binaries with glibc ${GLIBC_VER}."
+    fi
+    info "Detected ARMv6 (${BOARD_MODEL:-Raspberry Pi 1/Zero}) — using unofficial-builds linux-armv6l…"
+    install_node_tarball "https://unofficial-builds.nodejs.org/download/release" "armv6l" && return 0
+    fail "Could not install Node.js 22/20 for linux-armv6l. Download manually from https://unofficial-builds.nodejs.org/download/release/"
+  fi
+
+  # Handle 32-bit ARMv7 (Pi 2/3/4 32-bit OS, Jetson TK1) — NodeSource setup_22.x skips armhf
+  if [ "$OS_NAME" = "Linux" ] && [ "$ARCH_NAME" = "armv7l" ]; then
+    if [ "$GLIBC_OK" = "0" ]; then
+      print_legacy_glibc_help
+      fail "Node.js 18+ cannot use prebuilt armv7l binaries with glibc ${GLIBC_VER}."
+    fi
+    info "Detected ARMv7 (${BOARD_MODEL:-SBC}) — installing official linux-armv7l tarball in user space…"
+    if install_node_tarball "https://nodejs.org/dist" "armv7l"; then
+      return 0
+    fi
+    if [ "$PM" = "apt-get" ]; then
+      warn "Falling back to distro apt-get nodejs…"
+      $SUDO apt-get update -qq && $SUDO apt-get install -y nodejs npm || true
+      return 0
+    fi
+    fail "Could not install Node.js for linux-armv7l. Install Node 18+ from https://nodejs.org and re-run."
+  fi
+
+  # Guard ARM64 legacy glibc (Jetson JetPack 4.x / Ubuntu 18.04 = glibc 2.27, etc.)
+  if [ "$OS_NAME" = "Linux" ] && [ "$GLIBC_OK" = "0" ] && [ "$PM" != "apk" ]; then
+    print_legacy_glibc_help
+    fail "Upgrade OS/JetPack or run nammy-cli using the Docker command shown above."
+  fi
+
+  case "$PM" in
+    apt-get)
+      info "Installing Node.js 22 LTS (Ubuntu/Debian/Raspberry Pi OS/Jetson/Kali)…"
+      if command -v curl >/dev/null 2>&1; then
+        curl -fsSL https://deb.nodesource.com/setup_22.x | $SUDO -E bash - || true
+      elif command -v wget >/dev/null 2>&1; then
+        wget -qO- https://deb.nodesource.com/setup_22.x | $SUDO -E bash - || true
+      fi
+      $SUDO apt-get install -y nodejs || ($SUDO apt-get update -qq && $SUDO apt-get install -y nodejs npm) || true
+      if ! node_ok && [ "$OS_NAME" = "Linux" ] && { [ "$ARCH_NAME" = "aarch64" ] || [ "$ARCH_NAME" = "arm64" ]; }; then
+        warn "apt-get did not provide Node.js 18+ — installing official linux-arm64 tarball into user space…"
+        install_node_tarball "https://nodejs.org/dist" "arm64" || true
+      fi
+      ;;
+    pacman)
+      info "Installing Node.js via pacman (Arch/BlackArch/Arch Linux ARM)…"
+      $SUDO pacman -Sy --noconfirm nodejs npm
+      ;;
+    dnf)
+      info "Installing Node.js 22 via dnf…"
+      $SUDO dnf install -y nodejs || (curl -fsSL https://rpm.nodesource.com/setup_22.x | $SUDO bash - && $SUDO dnf install -y nodejs)
+      ;;
+    zypper)
+      info "Installing Node.js via zypper…"
+      $SUDO zypper install -y nodejs22 || $SUDO zypper install -y nodejs
+      ;;
+    apk)
+      info "Installing Node.js via apk…"
+      $SUDO apk add --no-cache nodejs npm
+      ;;
+    brew)
+      info "Installing Node.js via Homebrew (macOS Intel/Apple Silicon)…"
+      brew install node@22 || brew install node
+      if [ -d /opt/homebrew/opt/node@22/bin ]; then
+        export PATH="/opt/homebrew/opt/node@22/bin:$PATH"
+      elif [ -d /usr/local/opt/node@22/bin ]; then
+        export PATH="/usr/local/opt/node@22/bin:$PATH"
+      fi
+      ;;
+    pkg)
+      info "Installing Node.js via pkg (Termux)…"
+      pkg install -y nodejs-lts git
+      ;;
+    *)
+      if [ "$OS_NAME" = "Linux" ] && { [ "$ARCH_NAME" = "aarch64" ] || [ "$ARCH_NAME" = "arm64" ]; }; then
+        install_node_tarball "https://nodejs.org/dist" "arm64" && return 0
+      fi
+      fail "No supported package manager found. Install Node.js 18+ from https://nodejs.org and re-run."
+      ;;
+  esac
+}
+
+if node_ok; then
+  ok "Node.js $(node --version) — OK"
+else
+  warn "Node.js 18+ not found — installing…"
+  install_node
+  node_ok || fail "Node.js 18+ required. Install manually from https://nodejs.org and re-run."
+  ok "Node.js $(node --version) installed"
+fi
+
+install_from_release_tarball() {
+  local tarball_url="$1"
+  local tmp_dir=""
+  tmp_dir="$(mktemp -d 2>/dev/null || mktemp -d -t nammy-rel)"
+  info "Downloading prebuilt release tarball ($tarball_url)…"
+  if ! fetch_url "$tarball_url" "$tmp_dir/nammy-cli-dist.tar.gz"; then
+    rm -rf "$tmp_dir"
+    return 1
+  fi
+  mkdir -p "$(dirname "$INSTALL_DIR")" "$BIN_DIR"
+  rm -rf "$INSTALL_DIR"
+  mkdir -p "$INSTALL_DIR"
+  tar -xzf "$tmp_dir/nammy-cli-dist.tar.gz" -C "$INSTALL_DIR"
+  if [ ! -f "$INSTALL_DIR/bin/nammy" ] && [ -f "$INSTALL_DIR/dist/bin/nammy" ]; then
+    mv "$INSTALL_DIR/dist/"* "$INSTALL_DIR/"
+    rmdir "$INSTALL_DIR/dist" 2>/dev/null || true
+  fi
+  rm -rf "$tmp_dir"
+  chmod +x "$INSTALL_DIR/bin/nammy"
+  ln -sf "$INSTALL_DIR/bin/nammy" "$BIN_DIR/nammy"
+  ln -sf "$INSTALL_DIR/bin/nammy" "$BIN_DIR/nammy-cli"
+  ok "Installed prebuilt nammy-cli into $INSTALL_DIR (zero source repo access)"
+  return 0
+}
+
+# ---- install nammy-cli (user-space, zero E404, zero EACCES) ----------------
+install_from_github() {
+  ensure_git || fail "git is required to install from GitHub. Install git and re-run."
+  mkdir -p "$(dirname "$INSTALL_DIR")" "$BIN_DIR"
+  if [ -d "$INSTALL_DIR/.git" ]; then
+    info "Updating existing install in $INSTALL_DIR…"
+    git -C "$INSTALL_DIR" pull --ff-only || warn "Could not fast-forward; keeping current checkout."
+  else
+    info "Cloning nammy-cli into $INSTALL_DIR…"
+    rm -rf "$INSTALL_DIR"
+    git clone --depth 1 "$REPO_URL" "$INSTALL_DIR"
+  fi
+  chmod +x "$INSTALL_DIR/bin/nammy"
+  ln -sf "$INSTALL_DIR/bin/nammy" "$BIN_DIR/nammy"
+  ln -sf "$INSTALL_DIR/bin/nammy" "$BIN_DIR/nammy-cli"
+  ok "Linked $BIN_DIR/nammy -> $INSTALL_DIR/bin/nammy (zero sudo, zero EACCES)"
+}
+
+ensure_path_entry() {
+  case ":$PATH:" in
+    *":$BIN_DIR:"*) return 0 ;;
+  esac
+  export PATH="$BIN_DIR:$PATH"
+  local line='export PATH="$HOME/.local/bin:$PATH"'
+  for rc in "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.profile"; do
+    if [ -f "$rc" ] && grep -Fq '.local/bin' "$rc"; then
+      continue
+    fi
+    if [ -f "$rc" ] || [ "$rc" = "$HOME/.profile" ]; then
+      printf '\n# Added by nammy-cli installer\n%s\n' "$line" >> "$rc"
+    fi
+  done
+  warn "Added $BIN_DIR to PATH in your shell profile. Open a new shell or run: export PATH=\"\$HOME/.local/bin:\$PATH\""
+}
+
+# Prefer npm registry ONLY if the package is actually published there;
+# otherwise install straight from GitHub into user space (~/.local).
+NPM_PUBLISHED=0
+if [ "${NAMMY_FORCE_GITHUB:-0}" != "1" ] && command -v npm >/dev/null 2>&1; then
+  if npm view nammy-cli version >/dev/null 2>&1; then
+    NPM_PUBLISHED=1
+  fi
+fi
+
+if [ -n "$RELEASE_TARBALL_URL" ]; then
+  install_from_release_tarball "$RELEASE_TARBALL_URL" || fail "Failed to download release tarball from $RELEASE_TARBALL_URL"
+elif [ -n "$RELEASES_REPO" ]; then
+  install_from_release_tarball "https://github.com/${RELEASES_REPO}/releases/latest/download/nammy-cli-dist.tar.gz" || fail "Failed to download latest release from https://github.com/${RELEASES_REPO}/releases"
+elif [ "$NPM_PUBLISHED" = "1" ]; then
+  info "Installing published nammy-cli from npm into user prefix…"
+  mkdir -p "$HOME/.local"
+  npm install -g --prefix "$HOME/.local" nammy-cli --no-fund --no-audit || install_from_github
+else
+  fail "No release tarball URL or RELEASES_REPO configured."
+fi
+
+ensure_path_entry
+
+# ---- verify ----------------------------------------------------------------
+if command -v nammy >/dev/null 2>&1; then
+  ok "nammy-cli ready: $(command -v nammy)"
+  nammy --version >/dev/null 2>&1 || true
+else
+  fail "nammy binary not found on PATH. Run: export PATH=\"$BIN_DIR:\$PATH\""
+fi
+
+echo ""
+echo "  ${GREEN}Installation complete!${NC}"
+if [ "$TOTAL_MEM_MB" -gt 0 ] && [ "$TOTAL_MEM_MB" -le 1280 ]; then
+  HEAP_MB=384
+  [ "$TOTAL_MEM_MB" -le 640 ] && HEAP_MB=256
+  echo ""
+  warn "Low-RAM SBC detected (${TOTAL_MEM_MB} MB). Recommended shell setting:"
+  echo "    export NODE_OPTIONS=\"--max-old-space-size=${HEAP_MB}\""
+fi
+echo ""
+echo "  Quick start (NVIDIA Build — free tier & full live model catalog):"
+echo "    1. Get your free API key at https://build.nvidia.com"
+echo "    2. Save it securely (zero shell editing needed):"
+echo "         nammy login nvidia"
+echo "    3. Sync all live NVIDIA Build models from your account:"
+echo "         nammy nvidia sync"
+echo "    4. Inspect board hardware / buses / thermals:"
+echo "         nammy hardware"
+echo "    5. Launch the Crystal-Prism Workbench:"
+echo "         nammy chat --stream"
+if [ "$IS_JETSON" = "1" ]; then
+  echo ""
+  echo "  Jetson tip: for local offline models (Ollama / jetson-containers), run:"
+  echo "    nammy model set ollama openai-compatible http://localhost:11434/v1 llama3.2 OLLAMA_API_KEY"
+elif [ "$IS_RPI" = "1" ]; then
+  echo ""
+  echo "  Raspberry Pi tip: NVIDIA Build cloud uses almost zero RAM/CPU — great on Pi Zero/1/2/3/4/5."
+  echo "    Check throttling & voltage anytime with: nammy doctor"
+fi
+echo ""
