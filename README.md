@@ -320,15 +320,23 @@ elsewhere. Install Node via `apt`/`pacman` or [nodesource](https://github.com/no
 
 ---
 
-## 📄 License
+## 📄 Copyright, Ownership & Security
 
-Commercial license — see [LICENSE](LICENSE). © 2026 Naman Harshwal.
+**© 2026 Naman Harshwal, Developer & Manager. All rights reserved.**
+
+- **Author & Owner:** [Naman Harshwal](https://github.com/namanharshwal) — Developer & Manager (`naman@nammy-cli.com`)
+- **License:** Proprietary license (free-tier BYOK use of official unmodified releases permitted; no redistribution, modification, resale, or reverse engineering) — see [LICENSE](LICENSE)
+- **Trademark & Attribution Notice:** [NOTICE](NOTICE)
+- **Security Policy & Checksums:** [SECURITY.md](SECURITY.md) (private vulnerability reporting, SHA-256 verification, `integrity.sig`, `.github/CODEOWNERS`)
+- **Citation Metadata:** [CITATION.cff](CITATION.cff)
 
 ## 🔗 Links
 
 [Repository](https://github.com/namanharshwal/nammy-cli-releases) ·
 [Issues](https://github.com/namanharshwal/nammy-cli-releases/issues) ·
-[Releases](https://github.com/namanharshwal/nammy-cli-releases/releases)
+[Releases](https://github.com/namanharshwal/nammy-cli-releases/releases) ·
+[Security](SECURITY.md) ·
+[Owner (@namanharshwal)](https://github.com/namanharshwal)
 
 <div align="center">
 

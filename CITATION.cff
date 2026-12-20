@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+title: "nammy-cli: Agentic Terminal CLI for Software, CAD/CAE, Robotics, Media & Research"
+message: "If you reference nammy-cli in documentation, articles, or research, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: Harshwal
+    given-names: Naman
+    email: naman@nammy-cli.com
+    affiliation: "Developer & Manager, nammy-cli"
+version: 2.1.0
+date-released: "2026-12-21"
+repository-code: "https://github.com/namanharshwal/nammy-cli-releases"
+url: "https://github.com/namanharshwal/nammy-cli-releases"
+license-url: "https://github.com/namanharshwal/nammy-cli-releases/blob/main/LICENSE"
+keywords:
+  - agentic-cli
+  - ai-assistant
+  - cad-automation
+  - robotics
+  - research-orchestrator
+  - full-stack
+  - desktop-automation

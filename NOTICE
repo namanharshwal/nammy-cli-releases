@@ -1,0 +1,29 @@
+nammy-cli
+Copyright (c) 2026 Naman Harshwal, Developer & Manager. All rights reserved.
+
+Owner & Author:
+  Naman Harshwal — Developer & Manager
+  GitHub : https://github.com/namanharshwal
+  Email  : naman@nammy-cli.com
+
+This product includes proprietary code, engineering/robotics/CAD/media/research
+skills, installers, documentation, and branding (including logo.png) authored
+and managed by Naman Harshwal. All redistribution, resale, modification, and
+reverse engineering are prohibited except as explicitly permitted in LICENSE.
+
+Third-Party Trademarks & Integrations:
+  nammy-cli integrates with or automates user-licensed third-party tools and
+  APIs. All product names, logos, and trademarks remain the property of their
+  respective owners, including without limitation:
+  - Dassault Systèmes (SolidWorks, CATIA, Abaqus / SIMULIA)
+  - Siemens Digital Industries Software (Siemens NX, Simcenter)
+  - ANSYS, Inc. (ANSYS Workbench, APDL, Fluent, CFX)
+  - Autodesk (AutoCAD, Fusion 360, Inventor)
+  - PTC (Creo), Robert McNeel & Associates (Rhino), COMSOL, SALOME
+  - NVIDIA Corporation (NVIDIA Build/NIM, Isaac Sim, Isaac Lab, Jetson)
+  - Google DeepMind (MuJoCo), Google (Gemini), Anthropic (Claude), OpenAI
+  - Open Robotics (ROS 2), Raspberry Pi Ltd (Raspberry Pi)
+  - Microsoft (Windows, PowerShell), Apple (macOS)
+
+No affiliation, sponsorship, or endorsement by any third-party trademark owner
+is implied.

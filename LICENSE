@@ -1,52 +1,72 @@
-NAMMY-CLI COMMERCIAL LICENSE AGREEMENT
+NAMMY-CLI PROPRIETARY LICENSE AGREEMENT
 
-Copyright (c) 2026 Naman Harshwal. All rights reserved.
+Copyright (c) 2026 Naman Harshwal, Developer & Manager. All rights reserved.
 
-This software and associated documentation files ("the Software"), is the
-proprietary property of Naman Harshwal ("the Owner") and is protected by
-copyright laws and international copyright treaties.
+This software, its source code, compiled/minified bundles, skills, prompts,
+scripts, artwork (including logo.png), installers, and associated documentation
+("the Software") are the exclusive proprietary intellectual property of
+Naman Harshwal, Developer & Manager ("the Owner"), GitHub: @namanharshwal,
+and are protected by copyright laws and international copyright treaties
+(including the Indian Copyright Act, 1957 and the Berne Convention).
 
-1. LICENSE GRANT
-Subject to the terms of this Agreement, the Owner hereby grants to you a
-non-exclusive, non-transferable, non-sublicensable, limited license to use
-the Software solely for commercial or internal business purposes. You may
-not use the Software for personal, educational, or open-source projects
-without a separate written license from the Owner.
+1. LICENSE GRANT (FREE-TIER BYOK & AUTHORIZED USE)
+Subject to full compliance with this Agreement, the Owner grants you a limited,
+non-exclusive, non-transferable, non-sublicensable, revocable license to
+install and execute official unmodified releases of the Software using your
+own API keys ("Bring Your Own Key") or local models for personal, educational,
+research, or internal business evaluation and use.
+
+Commercial resale, redistribution, white-labeling, SaaS/hosted-service
+wrapping, bundling inside another product, or team/enterprise licensing
+requires a separate written commercial license from the Owner.
 
 2. RESTRICTIONS
-You may not:
-a) Modify, adapt, translate, or create derivative works of the Software;
-b) Reverse engineer, decompile, disassemble, or attempt to derive the
-   source code of the Software;
-c) Distribute, sublicense, rent, lease, or lend the Software to any third party;
-d) Remove, obscure, or alter any copyright, trademark, or other proprietary
-   notices from the Software;
-e) Use the Software to develop competing products or services;
-f) Deploy the Software in environments not authorized by the Owner;
-g) Use the Software for illegal or unlawful purposes.
+You may NOT:
+a) Modify, adapt, translate, fork for distribution, or create derivative works
+   of the Software without prior written permission from the Owner;
+b) Reverse engineer, decompile, disassemble, de-minify, or attempt to extract
+   or reconstruct non-public source code of the Software;
+c) Redistribute, mirror, sublicense, rent, lease, lend, or publish the Software
+   or its release archives to any third party;
+d) Remove, obscure, or alter any copyright, ownership, attribution, trademark,
+   NOTICE, SECURITY, or integrity notice in the Software;
+e) Use the Software or its assets (including name and logo) to build or market
+   a competing product or service without written consent;
+f) Circumvent integrity verification (integrity.sig / SHA256SUMS.txt) or
+   security safeguards (including the desktop Safety Gate);
+g) Use the Software for unlawful, malicious, or unauthorized access activities.
 
-3. ANTI-REVERSE ENGINEERING
-The Software contains obfuscated code, anti-tampering measures, and
-integrity verification mechanisms. Any attempt to bypass, disable, or
-circumvent these protections constitutes a material breach of this Agreement.
+3. OWNERSHIP & INTELLECTUAL PROPERTY
+All right, title, and interest in and to the Software—including all copyrights,
+trade secrets, branding, and future updates—remain solely with Naman Harshwal,
+Developer & Manager. No ownership rights are transferred under this Agreement.
 
-4. TERM AND TERMINATION
-This License is effective until terminated. The Owner may terminate this
-License immediately upon any breach of its terms. Upon termination, you
-must cease all use of the Software and destroy all copies.
+4. INTEGRITY & ANTI-TAMPERING
+Official distributions include SHA-256 checksums (SHA256SUMS.txt) and build
+integrity signatures (integrity.sig). Unauthorized tampering or distribution
+of altered binaries constitutes a material breach of this Agreement and may
+be subject to takedown and legal remedies.
 
-5. NO WARRANTY
-THE SOFTWARE IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND. THE OWNER
-DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
+5. TERM AND TERMINATION
+This License remains effective until terminated. It terminates automatically
+and immediately upon any breach of its terms. Upon termination, you must stop
+using the Software and delete all copies in your possession.
 
-6. LIMITATION OF LIABILITY
+6. NO WARRANTY
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE, TITLE, AND NONINFRINGEMENT.
+
+7. LIMITATION OF LIABILITY
 IN NO EVENT SHALL THE OWNER BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL,
-EXEMPLARY, OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE USE OF THE SOFTWARE.
+EXEMPLARY, PUNITIVE, OR CONSEQUENTIAL DAMAGES, LOSS OF DATA, LOSS OF PROFITS,
+OR BUSINESS INTERRUPTION ARISING FROM USE OF OR INABILITY TO USE THE SOFTWARE.
 
-7. GOVERNING LAW
+8. GOVERNING LAW
 This Agreement is governed by the laws of India, without regard to conflict
 of law principles.
 
-8. CONTACT
-For commercial licensing inquiries, contact: naman@nammy-cli.com
+9. CONTACT & PERMISSIONS
+Owner: Naman Harshwal — Developer & Manager
+GitHub: https://github.com/namanharshwal
+Email: naman@nammy-cli.com
