@@ -252,6 +252,50 @@
     $env:Path = "$BinDir;$env:Path"
   }
 
+  # ---- Detect real Python 3 (skip WindowsApps Store stub) for CAD/Mesh ------
+  function Find-RealPython {
+    $cands = @()
+    $pyRoots = @((Join-Path $env:LOCALAPPDATA 'Programs\Python'), 'C:\', 'C:\Program Files')
+    foreach ($root in $pyRoots) {
+      if ($root -and (Test-Path $root)) {
+        Get-ChildItem -Path $root -Directory -Filter 'Python3*' -ErrorAction SilentlyContinue | Sort-Object Name -Descending | ForEach-Object {
+          $exe = Join-Path $_.FullName 'python.exe'
+          if (Test-Path $exe) { $cands += $exe }
+        }
+      }
+    }
+    foreach ($cmd in @('py', 'python3', 'python')) {
+      $g = Get-Command $cmd -ErrorAction SilentlyContinue | Select-Object -First 1
+      if ($g -and $g.Source -and ($g.Source -notmatch 'WindowsApps')) { $cands += $g.Source }
+    }
+    foreach ($exe in $cands) {
+      try {
+        $argsList = if ($exe -match 'py\.exe$') { @('-3', '-c', 'import sys; print(sys.executable)') } else { @('-c', 'import sys; print(sys.executable)') }
+        $real = (& $exe @argsList 2>$null | Select-Object -Last 1)
+        if ($real -and ($real -notmatch 'WindowsApps') -and (Test-Path $real)) { return $real.Trim() }
+      } catch {}
+    }
+    return $null
+  }
+
+  $RealPy = Find-RealPython
+  if (-not $RealPy -and (Get-Command winget -ErrorAction SilentlyContinue)) {
+    Warn "Real Python 3 not found (needed for SolidWorks/CAD/Mesh) - installing Python 3.12..."
+    & winget install --id Python.Python.3.12 -e --source winget --silent --accept-package-agreements --accept-source-agreements 2>$null | Out-Null
+    $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+    $RealPy = Find-RealPython
+  }
+  if ($RealPy) {
+    Ok "Python 3 ready ($RealPy)"
+    & $RealPy -c "import win32com" 2>$null | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+      Info "Installing pywin32 for SolidWorks/CAD automation..."
+      & $RealPy -m pip install --quiet --disable-pip-version-check pywin32 pillow numpy 2>$null | Out-Null
+    }
+  } else {
+    Warn "Optional: install Python 3.12 for SolidWorks/CAD/Mesh: winget install --id Python.Python.3.12 -e --source winget"
+  }
+
   $verOut = (& (Join-Path $BinDir 'nammy-cli.ps1') --version 2>$null | Select-Object -Last 2)
   if ($verOut) {
     Ok "nammy-cli ready right now!"

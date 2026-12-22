@@ -59,7 +59,11 @@ No pipelines to configure. No plugins to hunt for. It just works.
 | ⌨️ **Live steering dock** | Persistent pinned bottom textbox — echoes submitted prompts clearly in history and lets you type, steer, switch modes (`Shift+Tab`), or queue `/model` (`Alt+M`) **while the agent is running** |
 | 🔌 **Smart multi-model routing** | NVIDIA Build, OpenAI, Claude, Gemini, Groq, OpenRouter, Ollama — SSE streaming across all 3 dialects + `/router` auto-picks the fastest healthy live model per task |
 | 🎨 **Canvas, presets & deep research** | `/canvas` builds & opens live interactive HTML/JS artifacts in your browser, `/deep-research` synthesizes cited reports, `/preset` switches tuned profiles (`coder`, `cad`, `robotics`, `skydive`, `speed`, `deep`, `writer`) |
-| 🏗️ **Universal CAD / CAE / EDA / 3D** | SolidWorks, Siemens NX (live interactive GUI bridge), **full ANSYS v241 Workbench & multi-physics** (`/ansys`: APDL static/modal/buckling/harmonic/transient/thermal/contact, Fluent CFD RANS/CHT/VOF, CFX, CFD-Post, Icepak, SystemCoupling FSI, optiSLang, Aqwa, ACP, Additive, Motion, FENSAP-ICE, EnSight, DPF), **SIMULIA Abaqus** (`/abaqus`: CAE/Standard/Explicit generators, validator, `.sta`/`.dat`/`.msg` parser), AutoCAD, Fusion 360, Inventor, FreeCAD, Blender, OpenSCAD, KiCad, CATIA, Creo, Rhino, COMSOL, SALOME, Inkscape + pure-Python Mesh/2D (`app="auto"`) |
+| 🎨 **56 themes + 21 display fonts** | Full-terminal truecolor themes (`/theme`, restored cleanly on exit) + **21 Unicode display font presets** (`/font`: Serif Bold/Italic, Sans Bold/Italic, Script, Gothic Fraktur, Double-Struck, Monospace, Small Caps, Bubble, Wide, Cyber, Tech, Minimal, Retro) + 14 recommended OS TTF fonts |
+| ✨ **Live `/` palette & prompt coach** | Instant themed `/` command autocomplete with work previews, **real-time inline ghost text + Prompt Suggestions bar** (`Tab` accept · `Alt+S` cycle · `→` accept ghost), `/suggest`, `/enhance`, and **bracketed multi-line paste chips** |
+| 🔌 **Connect to ANY IDE / AI app** | Built-in **MCP stdio server** (`nammy mcp serve [--all]`) + 1-command **`nammy ide setup <vscode\|cursor\|windsurf\|claude\|cline\|continue\|zed\|all>`** — invoke CAD, Discovery, Skydive, Robotics, Media & Docs directly inside your editor |
+| 🧠 **Adaptive RL policy & 3× Ctrl+C** | Background contextual-bandit learner (`/rl status \| train \| best`) improves local model selection & injects distilled failure lessons (does not retrain remote LLM weights). `Ctrl+C` cancels the running task on press 1 and exits cleanly on 3 consecutive presses |
+| 🏗️ **Universal CAD / CAE / EDA / 3D** | SolidWorks (auto real Python 3 + `pywin32` setup), Siemens NX (live interactive GUI bridge + lossless Parasolid `.x_t` export), **full ANSYS v241 Workbench & multi-physics** (`/ansys`: APDL static/modal/buckling/harmonic/transient/thermal/contact, Fluent CFD RANS/CHT/VOF, CFX, CFD-Post, **Discovery 2024 R1 GPU Explore `--run-script` + `-o -f DisableHomePage` + `discovery_import_flow`**, Icepak, SystemCoupling FSI, optiSLang, Aqwa, ACP, Additive, Motion, FENSAP-ICE, EnSight, DPF), **SIMULIA Abaqus**, AutoCAD, Fusion 360, Inventor, FreeCAD, Blender, OpenSCAD, KiCad, CATIA, Creo, Rhino, COMSOL, SALOME, Inkscape + pure-Python Mesh/2D (`app="auto"`) |
 | 🤖 **Robotics Sims & Edge SBC ready** | **NVIDIA Isaac Sim**, Isaac Lab, **MuJoCo** (MJCF gen/validate), Gazebo, Webots, CoppeliaSim, RViz 2, Foxglove, PlotJuggler, MATLAB/Simulink, ROS 2 scaffolding, URDF/SDF validation, FK/IK/PID/torque math, Raspberry Pi & Jetson |
 | 🧰 **94 tools & 18 built-in skills** | Files, atomic edits, full process manager (`/ps`, `/top`, kill tree, priority, launch), background tasks, cron/timers, git, docker, SQL/NoSQL, cloud CLIs, MCP, plugins, subagents, team board, artifacts, browser reader |
 | 🌐 **Full-stack web & apps (old + modern)** | **23 built-in scaffolds**: `static-web`, `jquery-bootstrap`, `lamp-php`, `flask`, `django`, `express`, `fastapi`, `react`, `vue`, `sveltekit`, `nextjs`, `fullstack-ts`, `graphql-api`, `websocket-chat`, `pwa`, `react-native-expo`, `flutter`, `electron`, `tauri` (+ `node`, `python`, `rust`, `go`) |
@@ -86,6 +90,13 @@ curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/ma
 ```powershell
 irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.ps1 | iex
 ```
+
+**Update anytime (git checkouts & public release installs):**
+```bash
+nammy-cli update
+```
+
+Windows installer automatically sets up Node.js, checks for real Python 3 (skipping Microsoft Store stubs), installs Python 3.12 via `winget` when missing, and installs `pywin32`, `pillow`, and `numpy` for SolidWorks/CAD/Mesh automation.
 
 Prebuilt binaries & checksums are published under [Releases](https://github.com/namanharshwal/nammy-cli-releases/releases/latest) (`nammy-cli-dist.tar.gz`, `nammy-cli-dist.zip`, `SHA256SUMS.txt`).
 
@@ -280,8 +291,101 @@ nammy cad open part.dwg                       # auto-routes by extension or impo
 | **Ship** | `nammy deploy <target>` · `nammy monitor <target>` · `nammy ci status` |
 | **Setup & Extras** | `nammy init` · `nammy config` · `nammy dotenv` · `nammy secret` · `nammy scaffold` · `nammy webhook` · `nammy task` · `nammy backup` · `nammy health` · `nammy metrics` |
 
-Extend further with **plugins** (`nammy plugin`) and **MCP servers** (`nammy mcp`) —
-connect any MCP-compatible tool, database, or service in one command.
+**Extend further with plugins (`nammy plugin`), MCP servers (`nammy mcp`), and native IDE integration (`nammy ide`)** — connect `nammy-cli` into any editor or connect any external tool into `nammy-cli`.
+
+---
+
+## 🔌 Connect to VS Code, Cursor, Windsurf, Claude, Cline, Continue, Zed, JetBrains & Neovim
+
+`nammy-cli` ships a built-in **MCP (Model Context Protocol, 2024-11-05) stdio server** (`nammy mcp serve`). Connect it in **one command** to give VS Code Copilot Agent, Cursor, Windsurf, Claude Desktop, Cline, Continue.dev, Zed, JetBrains, or Neovim full access to `nammy-cli`'s CAD/CAE (`nx`, `solidworks`, `ansys`, `abaqus`), Skydive desktop control (`desktop click-element` / `ui-tree` / screenshots), Robotics (`isaac`, `mujoco`, `ros2`), Media Studio, Process Manager, Hardware, History, and Filesystem tools!
+
+### 1. One-command auto-setup (merges safely, writes `.nammy.bak` backup)
+
+```bash
+# Check which IDEs are already linked
+nammy ide status
+
+# Auto-configure individual IDEs (or ALL at once!)
+nammy ide setup vscode              # VS Code User mcp.json (add --workspace for .vscode/mcp.json)
+nammy ide setup cursor              # ~/.cursor/mcp.json
+nammy ide setup windsurf            # ~/.codeium/windsurf/mcp_config.json
+nammy ide setup claude              # Claude Desktop config
+nammy ide setup cline               # VS Code Cline / Roo Code
+nammy ide setup continue            # Continue.dev (VS Code / JetBrains)
+nammy ide setup zed                 # Zed Editor context_servers
+nammy ide setup all                 # Configure all supported IDEs in one shot!
+
+# Expose ALL 94 tools (default exposes the 16 core engineering/OS/CAD/robotics tools):
+nammy ide setup vscode --all
+```
+
+### 2. Copy-paste configs for any other editor / CLI
+
+```bash
+nammy ide config claude-code        # prints: claude mcp add nammy-cli -- nammy mcp serve
+nammy ide config codex              # prints TOML snippet for Codex CLI
+nammy ide config neovim             # prints Lua table for mcphub.nvim / avante.nvim
+nammy ide config vscode --all       # prints JSON snippet with all 94 tools
+```
+
+**Manual VS Code (`.vscode/mcp.json`) snippet:**
+```json
+{
+  "servers": {
+    "nammy-cli": {
+      "type": "stdio",
+      "command": "nammy",
+      "args": ["mcp", "serve"]
+    }
+  }
+}
+```
+
+**Manual Cursor / Windsurf / Claude Desktop / Cline (`mcp.json`) snippet:**
+```json
+{
+  "mcpServers": {
+    "nammy-cli": {
+      "command": "nammy",
+      "args": ["mcp", "serve"]
+    }
+  }
+}
+```
+
+**Verify inside your IDE:**
+- **VS Code:** `Ctrl+Shift+P` → `MCP: List Servers` → start **`nammy-cli`** → switch Copilot Chat to **Agent** mode.
+- **Cursor:** Settings → **MCP** → confirm **`nammy-cli`** shows green.
+- **Windsurf:** Cascade → MCP icon → **Refresh**.
+- **Security note:** headless `nammy mcp serve` passes `confirmCallback = null`, so the hard GUI Safety Gate **fails closed** on passwords, payments, secrets, and destructive hotkeys.
+
+---
+
+## 🛠️ Complete Feature & Workflow Reference
+
+| Capability | Quick Command / Example |
+|---|---|
+| **Live `/` command palette** | Type `/`, `/mod`, `/sky`, `/cad`, etc. → `↑`/`↓` move · `Tab` fill + preview · `Enter` run · `Esc` close |
+| **Live prompt suggestions & ghost text** | Type `drone`, `cup`, `ansys`, `debug`, `video`, `patent` → `Tab` accept · `Alt+S` cycle · `→` accept ghost · `/suggest` · `/enhance <draft>` |
+| **Multi-line paste chips** | Bracketed paste (`\x1b[200~`…`\x1b[201~`) + legacy burst coalescing collapses huge pastes into `[Pasted N lines · size]` until you hit `Enter` |
+| **Full chat history + commands** | `/history` (`Ctrl+R` rename, Enter switch) & `/resume` load the **full untruncated timeline** with interleaved slash/shell commands & tool calls |
+| **Siemens NX 2007 live + generators** | `cad generate app="nx" template="nx_mini_drone"\|"nx_modern_cup"` → `validate` → `live` (single watertight solid + `.prt`, lossless `.x_t`, `.stl`) |
+| **ANSYS Discovery 2024 R1 + v241 suite** | `discovery_drone_airflow` (cavity cut + inlet/outlet + MRF probe/rollback), `discovery_import_flow`, `discovery_cup_flow`, APDL, Fluent, CFX, Workbench |
+| **Skydive / Freefall desktop control** | `/skydive live` (`Ctrl+Space` hotkey), sticky window tracking, atomic **`desktop click-element`**, DPI screenshots, vision-model honesty guard, `/skydive resume` |
+| **56 themes + 21 display fonts** | `/theme` (full-terminal truecolor, zero exit residue) + `/font` (21 Unicode display styles + 14 OS TTF recommendations) |
+| **3× `Ctrl+C` & Adaptive RL** | `Ctrl+C` cancels active task on press 1, exits cleanly on 3 consecutive presses; `/rl status\|train\|best` learns local routing & failure hints |
+| **Full-stack web/apps & Swarm** | 23 legacy + modern scaffolds (`static-web` → `nextjs`, `flutter`, `tauri`, `electron`) + `/swarm` 4-phase build/verify/fix |
+| **Patents, Papers & Research** | 16 doc types (`/patent`, `/paper`, `/article`, `/doc` → `.docx`/`.tex`/`.bib`/`.html`) + `/orchestrate` (arXiv/CrossRef/OpenAlex/PubMed + live DOI check) |
+| **Media Studio & Robotics Sims** | `/media`, `/video`, `/photo` (FFmpeg/Pillow) + `/isaac`, `/mujoco`, ROS 2, URDF/SDF, FK/IK/PID, Raspberry Pi & Jetson |
+
+---
+
+## 🔒 Privacy, Hardening & Reverse-Engineering Protection
+
+- **Two-repo privacy model:** source code lives in a **private** repository; the **public** distribution repository contains only `README.md`, `logo.png`, legal/security files, OS installers, and prebuilt minified release archives + `SHA256SUMS.txt`.
+- **Distribution hardening:** releases are built with `scripts/build.js` + `scripts/obfuscate.js` (comment/whitespace stripping, syntax check with automatic rollback, runtime smoke test, and SHA-256 `integrity.sig`).
+- **Honest security note:** no client-side JavaScript (even minified or obfuscated) can be made **100% impossible** to inspect by a determined reverse engineer with a debugger. Keep truly confidential IP, license-signing private keys, or paid backend workflows on a **remote server API** (never inside the distributed CLI archive).
+- **Commercial licensing & payment flow:** free-tier BYOK use of unmodified official releases is supported today. Paid tiers or QR/UPI checkout gateways should **verify payments server-side** (e.g., Razorpay/Stripe/Lemon Squeezy webhook → signed license key / short-lived download token), never via a hardcoded static QR link inside a public installer script that users could bypass.
 
 ---
 
