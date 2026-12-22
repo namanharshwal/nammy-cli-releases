@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Harshwal
     given-names: Naman
-    email: naman@nammy-cli.com
+    email: ethicalrobotics@gmail.com
     affiliation: "Developer & Manager, nammy-cli"
 version: 2.1.0
 date-released: "2026-12-21"

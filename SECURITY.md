@@ -1,7 +1,7 @@
 # Security Policy
 
 **Owner / Security Contact:** Naman Harshwal — Developer & Manager (`@namanharshwal`)  
-**Email:** `naman@nammy-cli.com`  
+**Email:** `ethicalrobotics@gmail.com`  
 **Copyright:** © 2026 Naman Harshwal, Developer & Manager. All rights reserved.
 
 ## Supported Versions
@@ -18,7 +18,7 @@ credential leaks, or exploit reports.
 
 Report privately via:
 1. **GitHub Private Vulnerability Reporting** (Security tab → *Report a vulnerability*) on the repository, or
-2. **Email:** `naman@nammy-cli.com` with subject `[SECURITY] nammy-cli: <short summary>`.
+2. **Email:** `ethicalrobotics@gmail.com` with subject `[SECURITY] nammy-cli: <short summary>`.
 
 Include:
 - Affected version (`nammy-cli --version`), OS, and Node.js version
@@ -51,4 +51,4 @@ Each built bundle also ships with `integrity.sig` (SHA-256 build manifest).
 
 ## Intellectual Property & Abuse Reports
 
-To report unauthorized mirrors, stolen forks, tampered binaries, or copyright infringement, contact **Naman Harshwal, Developer & Manager** at `naman@nammy-cli.com` with links and evidence.
+To report unauthorized mirrors, stolen forks, tampered binaries, or copyright infringement, contact **Naman Harshwal, Developer & Manager** at `ethicalrobotics@gmail.com` with links and evidence.

@@ -428,7 +428,7 @@ elsewhere. Install Node via `apt`/`pacman` or [nodesource](https://github.com/no
 
 **© 2026 Naman Harshwal, Developer & Manager. All rights reserved.**
 
-- **Author & Owner:** [Naman Harshwal](https://github.com/namanharshwal) — Developer & Manager (`naman@nammy-cli.com`)
+- **Author & Owner:** [Naman Harshwal](https://github.com/namanharshwal) — Developer & Manager (`ethicalrobotics@gmail.com`)
 - **License:** Proprietary license (free-tier BYOK use of official unmodified releases permitted; no redistribution, modification, resale, or reverse engineering) — see [LICENSE](LICENSE)
 - **Trademark & Attribution Notice:** [NOTICE](NOTICE)
 - **Security Policy & Checksums:** [SECURITY.md](SECURITY.md) (private vulnerability reporting, SHA-256 verification, `integrity.sig`, `.github/CODEOWNERS`)
