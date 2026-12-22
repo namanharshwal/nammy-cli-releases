@@ -215,15 +215,7 @@
         & git clone --depth 1 $RepoUrl $InstallDir
       }
     } else {
-      Info "git not found - downloading ZIP archive from GitHub..."
-      $zip = Join-Path $env:TEMP 'nammy-cli-main.zip'
-      Fail "Failed to download prebuilt release archive from https://github.com/namanharshwal/nammy-cli-releases/releases"
-      $extract = Join-Path $env:TEMP 'nammy-cli-extract'
-      if (Test-Path $extract) { Remove-Item -Recurse -Force $extract }
-      Expand-Archive -Path $zip -DestinationPath $extract -Force
-      Remove-Item -Force -ErrorAction SilentlyContinue $zip
-      if (Test-Path $InstallDir) { Remove-Item -Recurse -Force $InstallDir }
-      Move-Item -Path (Join-Path $extract 'nammy-cli-main') -Destination $InstallDir
+      Fail "git not found and no public release archive available."
     }
     Write-Shims
   }
