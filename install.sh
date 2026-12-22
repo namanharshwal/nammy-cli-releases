@@ -330,10 +330,22 @@ install_from_release_tarball() {
     mv "$INSTALL_DIR/dist/"* "$INSTALL_DIR/"
     rmdir "$INSTALL_DIR/dist" 2>/dev/null || true
   fi
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$tmp_dir/nammy-cli-dist.tar.gz" | awk '{print $1}' > "$INSTALL_DIR/.release-sha256" || true
+  elif command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$tmp_dir/nammy-cli-dist.tar.gz" | awk '{print $1}' > "$INSTALL_DIR/.release-sha256" || true
+  fi
   rm -rf "$tmp_dir"
   chmod +x "$INSTALL_DIR/bin/nammy"
   ln -sf "$INSTALL_DIR/bin/nammy" "$BIN_DIR/nammy"
   ln -sf "$INSTALL_DIR/bin/nammy" "$BIN_DIR/nammy-cli"
+  hash -r 2>/dev/null || true
+  local resolved=""
+  resolved="$(command -v nammy-cli 2>/dev/null || true)"
+  if [ -n "$resolved" ] && [ "$resolved" != "$BIN_DIR/nammy-cli" ]; then
+    warn "Another nammy-cli exists earlier on PATH: $resolved"
+    warn "Run: export PATH=\"$BIN_DIR:\$PATH\" (or remove $resolved) so the updated binary runs."
+  fi
   ok "Installed prebuilt nammy-cli into $INSTALL_DIR (zero source repo access)"
   return 0
 }

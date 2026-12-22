@@ -191,6 +191,8 @@
     }
     if (Test-Path $InstallDir) { Remove-Item -Recurse -Force $InstallDir }
     New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
+    $zipSha = ''
+    try { $zipSha = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLowerInvariant() } catch { }
     Expand-Archive -Path $zip -DestinationPath $InstallDir -Force
     Remove-Item -Force -ErrorAction SilentlyContinue $zip
     if (-not (Test-Path (Join-Path $InstallDir 'bin\nammy')) -and (Test-Path (Join-Path $InstallDir 'dist\bin\nammy'))) {
@@ -200,6 +202,7 @@
     if (-not (Test-Path (Join-Path $InstallDir 'bin\nammy'))) {
       Fail "Archive extracted cleanly but bin\nammy is missing inside $InstallDir."
     }
+    if ($zipSha) { Write-Utf8NoBom (Join-Path $InstallDir '.release-sha256') "$zipSha`n" }
     Write-Shims
   }
 
