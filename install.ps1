@@ -81,10 +81,26 @@
     return $null
   }
 
+  function Invoke-NativeQuiet([scriptblock]$Block) {
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    $script:NativeExit = 0
+    try {
+      $out = & $Block 2>$null
+      $script:NativeExit = $LASTEXITCODE
+      return $out
+    } catch {
+      $script:NativeExit = if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { $LASTEXITCODE } else { 1 }
+      return $null
+    } finally {
+      $ErrorActionPreference = $prevEap
+    }
+  }
+
   function Get-NodeMajor($exePath) {
     if (-not $exePath -or -not (Test-Path $exePath)) { return 0 }
     try {
-      $v = (& $exePath -p "process.versions.node.split('.')[0]" 2>$null | Select-Object -First 1)
+      $v = (Invoke-NativeQuiet { & $exePath -p "process.versions.node.split('.')[0]" } | Select-Object -First 1)
       $n = 0
       if ([int]::TryParse([string]$v, [ref]$n)) { return $n }
     } catch { }
@@ -105,7 +121,7 @@
 
   if ($nodeMajor -ge 18) {
     Ensure-NodeDirOnPath $script:NodeExe
-    $ver = (& $script:NodeExe --version 2>$null | Select-Object -First 1)
+    $ver = (Invoke-NativeQuiet { & $script:NodeExe --version } | Select-Object -First 1)
     Ok "Node.js $ver - OK ($script:NodeExe)"
   } else {
     Warn "Node.js 18+ not found - installing Node.js LTS..."
@@ -153,10 +169,8 @@
   # ---- Install from npm if published, else release zip / GitHub ------------
   $NpmPublished = $false
   if ($env:NAMMY_FORCE_GITHUB -ne '1' -and -not $ReleaseTarballUrl -and -not $ReleasesRepo -and (Get-Command npm -ErrorAction SilentlyContinue)) {
-    try {
-      $null = & npm view nammy-cli version 2>$null
-      if ($LASTEXITCODE -eq 0) { $NpmPublished = $true }
-    } catch { }
+    $null = Invoke-NativeQuiet { & npm view nammy-cli version }
+    if ($script:NativeExit -eq 0) { $NpmPublished = $true }
   }
 
   New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
@@ -264,11 +278,9 @@
       if ($g -and $g.Source -and ($g.Source -notmatch 'WindowsApps')) { $cands += $g.Source }
     }
     foreach ($exe in $cands) {
-      try {
-        $argsList = if ($exe -match 'py\.exe$') { @('-3', '-c', 'import sys; print(sys.executable)') } else { @('-c', 'import sys; print(sys.executable)') }
-        $real = (& $exe @argsList 2>$null | Select-Object -Last 1)
-        if ($real -and ($real -notmatch 'WindowsApps') -and (Test-Path $real)) { return $real.Trim() }
-      } catch {}
+      $argsList = if ($exe -match 'py\.exe$') { @('-3', '-c', 'import sys; print(sys.executable)') } else { @('-c', 'import sys; print(sys.executable)') }
+      $real = (Invoke-NativeQuiet { & $exe @argsList } | Select-Object -Last 1)
+      if ($script:NativeExit -eq 0 -and $real -and ($real -notmatch 'WindowsApps') -and (Test-Path ([string]$real).Trim())) { return ([string]$real).Trim() }
     }
     return $null
   }
@@ -276,22 +288,25 @@
   $RealPy = Find-RealPython
   if (-not $RealPy -and (Get-Command winget -ErrorAction SilentlyContinue)) {
     Warn "Real Python 3 not found (needed for SolidWorks/CAD/Mesh) - installing Python 3.12..."
-    & winget install --id Python.Python.3.12 -e --source winget --silent --accept-package-agreements --accept-source-agreements 2>$null | Out-Null
-    $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+    $null = Invoke-NativeQuiet { & winget install --id Python.Python.3.12 -e --source winget --silent --accept-package-agreements --accept-source-agreements }
+    Update-ProcessPath
     $RealPy = Find-RealPython
   }
   if ($RealPy) {
     Ok "Python 3 ready ($RealPy)"
-    & $RealPy -c "import win32com" 2>$null | Out-Null
-    if ($LASTEXITCODE -ne 0) {
-      Info "Installing pywin32 for SolidWorks/CAD automation..."
-      & $RealPy -m pip install --quiet --disable-pip-version-check pywin32 pillow numpy 2>$null | Out-Null
+    $null = Invoke-NativeQuiet { & $RealPy -c "import win32com" }
+    if ($script:NativeExit -ne 0) {
+      Info "Installing pywin32, pillow, and numpy for SolidWorks/CAD/Mesh automation..."
+      $null = Invoke-NativeQuiet { & $RealPy -m pip install --quiet --disable-pip-version-check pywin32 pillow numpy }
+      if ($script:NativeExit -ne 0) {
+        Warn "Optional CAD Python packages could not be installed on this Python version (pywin32/pillow/numpy may need Python 3.12). Core nammy-cli works normally."
+      }
     }
   } else {
     Warn "Optional: install Python 3.12 for SolidWorks/CAD/Mesh: winget install --id Python.Python.3.12 -e --source winget"
   }
 
-  $verOut = (& (Join-Path $BinDir 'nammy-cli.ps1') --version 2>$null | Select-Object -Last 2)
+  $verOut = (Invoke-NativeQuiet { & (Join-Path $BinDir 'nammy-cli.ps1') --version } | Select-Object -Last 2)
   if ($verOut) {
     Ok "nammy-cli ready right now!"
   } else {
