@@ -189,9 +189,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubus
 nammy-cli update
 # or inside an interactive chat:
 /update
+# Optional one-command neural voice setup (faster-whisper + edge-tts + ffmpeg)
+nammy voice setup
 ```
 
-The Windows installer checks for Node.js, skips Microsoft Store Python stubs to find or install real Python 3.12 via `winget`, and installs `pywin32`, `pillow`, and `numpy` for SOLIDWORKS/CAD/Mesh automation.
+The Windows installer checks for Node.js, skips Microsoft Store Python stubs to find or install real Python 3.12 via `winget`, and installs `pywin32`, `pillow`, and `numpy` for SOLIDWORKS/CAD/Mesh automation. Run `nammy voice setup` (or `/voice setup`) on any fresh OS to install neural voice (`faster-whisper` + `edge-tts`).
 
 Prebuilt binaries & checksums are published under [Releases](https://github.com/namanharshwal/nammy-cli-releases/releases/latest) (`nammy-cli-dist.tar.gz`, `nammy-cli-dist.zip`, `SHA256SUMS.txt`).
 
