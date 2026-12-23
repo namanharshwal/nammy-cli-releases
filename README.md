@@ -4,10 +4,11 @@
 
 # nammy-cli
 
-**The agentic CLI that works while you think.**
+**The autonomous terminal agent that listens, designs, automates, verifies, and ships.**
 
-Give it a task in plain language — it plans, executes, verifies, and delivers.
-On your machine. With your models. Across every OS and chip you own.
+Speak or type an outcome in plain language — `nammy-cli` routes to the best live model,
+runs zero-latency OS and live CAD actions, drives desktop apps in the background without
+stealing your mouse, verifies its own work, and delivers. Across every OS and chip you own.
 
 [![Release](https://img.shields.io/badge/release-v2.1.0-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
 [![Version](https://img.shields.io/badge/version-2.1.0-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
@@ -23,15 +24,13 @@ On your machine. With your models. Across every OS and chip you own.
 
 ## What is nammy-cli?
 
-nammy-cli is an **agentic terminal assistant**. You describe an outcome — it plans,
-uses **94 registered tools** and **18 built-in engineering/robotics/media/docs/web skills** (files,
-shell, git, docker, databases, cloud CLIs, **legacy & modern full-stack web + mobile/desktop apps**,
-**4-phase Architect → Build → Verify → Fix swarm coding**, **patents & IEEE/ACM/arXiv research papers
-with `.docx`/`.tex`/`.bib`/`.html` export**, **scholarly Research Orchestrator (arXiv, CrossRef,
-OpenAlex, PubMed + DOI verification)**, **CapCut/Canva/Premiere-style video & photo editing**,
-**Freefall/Skydive visual desktop control**, **terminal voice commands (STT/TTS)**,
-**full process management**, Universal CAD/CAE/EDA/3D, **Isaac Sim / MuJoCo / ROS 2 robotics**,
-browser, subagents, workflows), checks its own work, and iterates until the job is done.
+**`nammy-cli`** (`◈ ⟡ N a m m y - C L I ⟡ ◈`) is a full-spectrum **agentic terminal workbench**.
+Describe an outcome by keyboard or open-mic voice — it plans, orchestrates **94 registered tools**,
+**118 interactive slash commands**, **18 built-in skills**, **23 app scaffolds**, **16 document types**,
+and an **elastic multi-agent swarm** covering software engineering, live **SOLIDWORKS / Siemens NX /
+ANSYS / Abaqus** CAD & CAE, **Isaac Sim / MuJoCo / ROS 2** robotics, **background desktop automation**,
+**neural voice interaction**, **CapCut/Canva-grade media editing**, **patent & IEEE/ACM research
+orchestration**, and **enterprise DevOps** — verifying every result before reporting back.
 
 ```text
 $ nammy "audit this project for hardcoded secrets and fix them"
@@ -48,36 +47,123 @@ No pipelines to configure. No plugins to hunt for. It just works.
 
 ---
 
-## ✨ Why nammy-cli
+## ◆ Why nammy-cli
 
-| | |
+| Pillar | What You Get Out of the Box |
 |---|---|
-| 🧠 **Truly agentic** | Plans → acts → observes → verifies → iterates until done (`/goal`, `/boost`, `/swarm`, `/verify fix`) |
-| 🎬 **Media Studio (Video & Photo)** | Local FFmpeg + Pillow editing (`/media`, `/video`, `/photo`, `nammy media`): trim, concat, 9:16 Reels/Shorts blur-pad, speed, color grading, titles, `.srt` subtitles, audio mastering (`-16 LUFS`), GIFs, slideshows, animated title-card MP4, photo edits, plus BYOK AI image/video gen |
-| 🪂 **Freefall / Skydive desktop agent** | Warm persistent Windows daemon, fast PNG/JPEG screen-vision, **UI Automation `ui-tree`**, click-through glowing **on-screen overlays & pre-click reticles**, **`Ctrl+Space` global push-to-talk live mode** (`/skydive live`), **hard GUI Safety Gate** (blocks passwords/payments/risky hotkeys), **mouse-move takeover auto-pause**, redacted audit log & **built-in MCP stdio server** (`nammy mcp serve`) |
-| 🎙️ **Terminal voice commands** | Built-in speech-to-text & TTS (`/voice`, `/speak`, `/voice auto`) — offline Windows `System.Speech`, plus macOS/Linux Whisper & `say`/`espeak-ng` |
-| ⌨️ **Live steering dock** | Persistent pinned bottom textbox — echoes submitted prompts clearly in history and lets you type, steer, switch modes (`Shift+Tab`), or queue `/model` (`Alt+M`) **while the agent is running** |
-| 🔌 **Smart multi-model routing** | NVIDIA Build, OpenAI, Claude, Gemini, Groq, OpenRouter, Ollama — SSE streaming across all 3 dialects + `/router` auto-picks the fastest healthy live model per task |
-| 🎨 **Canvas, presets & deep research** | `/canvas` builds & opens live interactive HTML/JS artifacts in your browser, `/deep-research` synthesizes cited reports, `/preset` switches tuned profiles (`coder`, `cad`, `robotics`, `skydive`, `speed`, `deep`, `writer`) |
-| 🎨 **56 themes + 21 display fonts** | Full-terminal truecolor themes (`/theme`, restored cleanly on exit) + **21 Unicode display font presets** (`/font`: Serif Bold/Italic, Sans Bold/Italic, Script, Gothic Fraktur, Double-Struck, Monospace, Small Caps, Bubble, Wide, Cyber, Tech, Minimal, Retro) + 14 recommended OS TTF fonts |
-| ✨ **Live `/` palette & prompt coach** | Instant themed `/` command autocomplete with work previews, **real-time inline ghost text + Prompt Suggestions bar** (`Tab` accept · `Alt+S` cycle · `→` accept ghost), `/suggest`, `/enhance`, and **bracketed multi-line paste chips** |
-| 🔌 **Connect to ANY IDE / AI app** | Built-in **MCP stdio server** (`nammy mcp serve [--all]`) + 1-command **`nammy ide setup <vscode\|cursor\|windsurf\|claude\|cline\|continue\|zed\|all>`** — invoke CAD, Discovery, Skydive, Robotics, Media & Docs directly inside your editor |
-| 🧠 **Adaptive RL policy & 3× Ctrl+C** | Background contextual-bandit learner (`/rl status \| train \| best`) improves local model selection & injects distilled failure lessons (does not retrain remote LLM weights). `Ctrl+C` cancels the running task on press 1 and exits cleanly on 3 consecutive presses |
-| 🏗️ **Universal CAD / CAE / EDA / 3D** | SolidWorks (auto real Python 3 + `pywin32` setup), Siemens NX (live interactive GUI bridge + lossless Parasolid `.x_t` export), **full ANSYS v241 Workbench & multi-physics** (`/ansys`: APDL static/modal/buckling/harmonic/transient/thermal/contact, Fluent CFD RANS/CHT/VOF, CFX, CFD-Post, **Discovery 2024 R1 GPU Explore `--run-script` + `-o -f DisableHomePage` + `discovery_import_flow`**, Icepak, SystemCoupling FSI, optiSLang, Aqwa, ACP, Additive, Motion, FENSAP-ICE, EnSight, DPF), **SIMULIA Abaqus**, AutoCAD, Fusion 360, Inventor, FreeCAD, Blender, OpenSCAD, KiCad, CATIA, Creo, Rhino, COMSOL, SALOME, Inkscape + pure-Python Mesh/2D (`app="auto"`) |
-| 🤖 **Robotics Sims & Edge SBC ready** | **NVIDIA Isaac Sim**, Isaac Lab, **MuJoCo** (MJCF gen/validate), Gazebo, Webots, CoppeliaSim, RViz 2, Foxglove, PlotJuggler, MATLAB/Simulink, ROS 2 scaffolding, URDF/SDF validation, FK/IK/PID/torque math, Raspberry Pi & Jetson |
-| 🧰 **94 tools & 18 built-in skills** | Files, atomic edits, full process manager (`/ps`, `/top`, kill tree, priority, launch), background tasks, cron/timers, git, docker, SQL/NoSQL, cloud CLIs, MCP, plugins, subagents, team board, artifacts, browser reader |
-| 🌐 **Full-stack web & apps (old + modern)** | **23 built-in scaffolds**: `static-web`, `jquery-bootstrap`, `lamp-php`, `flask`, `django`, `express`, `fastapi`, `react`, `vue`, `sveltekit`, `nextjs`, `fullstack-ts`, `graphql-api`, `websocket-chat`, `pwa`, `react-native-expo`, `flutter`, `electron`, `tauri` (+ `node`, `python`, `rust`, `go`) |
-| ⬡ **Self-verifying Swarm Coding** | 7 built-in roles (`architect`, `coder`, `verifier`, `cad`, `writer`, `orchestrator`, `research`) — `/swarm` runs parallel Architect + Risk Analysis → Build → Independent QA Verify → Targeted Fix |
-| 📄 **Document & Research Orchestrator** | **16 doc types** (`/patent`, `/paper`, `/article`, `/doc`, `nammy-cli docs`): USPTO/EPO/PCT patent drafts + deterministic claim/abstract/antecedent-basis validator, IEEE/ACM/arXiv/Springer/Nature IMRaD papers + BibTeX/ref validator, pure-JS `.docx`/`.tex`/`.bib`/`.html` export, plus `/orchestrate` parallel search across **arXiv, CrossRef, OpenAlex, PubMed** with live DOI verification |
-| 📂 **Reads any file + vision** | Code, PDF, DOCX, PPTX, XLSX, ODT/ODS/ODP, **Jupyter `.ipynb`**, media metadata, hex binaries, and images (base64 auto-forwarded to vision models) |
-| 💾 **Local history & snapshots** | Full chat DB with `/history` switcher (`Ctrl+R` rename, resume, fork, search) + git-free `/snapshot` save/restore for **any** folder |
-| 🆓 **Free-tier BYOK ready** | Pair it with free API tiers (NVIDIA Build, Groq, OpenRouter `:free`, Gemini) — or go 100% offline with Ollama |
-| 🖥️ **Runs everywhere** | Windows 7–11, macOS (Intel & Apple Silicon), Ubuntu, Kali, BlackArch/Arch, WSL, Termux, Raspberry Pi, NVIDIA Jetson |
-| 🔒 **Local-first keys** | Keys come from env vars or `nammy login <provider>` (stored locally in `~/.nammy-cli/auth.json` with mode `0600`) — never committed, never logged |
+| ◎ **Unified `/nammy` Voice + Desktop Agent** | Combines the **Skydive + Freefall + NOCA** desktop engine into one command: open-mic continuous listening (optional `--wake`), real-time `ffmpeg` `afftdn` noise cancellation, warm offline neural **`faster-whisper`** STT, **Microsoft Multilingual Neural TTS** (30+ languages, `en-US-AndrewMultilingualNeural` default), floating bottom-center smoky starry **logo orb**, virtual-mic auto-bypass, TTS echo guard & instant live voice abort (`"stop"`, `"cancel"`, `"mute"`) |
+| ⚡ **Two-Tier Zero-LLM Fast-Intent Engine** | Executes crisp single-step OS queries (`time`, `date`, `battery`, `cpu`/`ram`/`disk`, `running apps`, `screenshot`), cross-OS app open/close (English + Hinglish/Hindi with PID verification), and live **SOLIDWORKS COM** geometry ops in ~0.2–1.0s **without waiting on an LLM turn** |
+| ▣ **Background Ghost Cursor & NOCA Runtime** | App-scoped (`bind-app`) virtual **Ghost Cursor** with Win32 UI Automation `ui-tree`, `PostMessage`/`BM_CLICK`/`CB_SETCURSEL` (including Delphi `TComboBox` `set-value`), and `PrintWindow` — **works in the background without stealing your mouse**. Backed by NOCA `obsId` TOCTOU freshness checks, prompt-injection scanning, Planner → Executor → Assessor DAG, hard GUI Safety Gate, takeover guard & redacted audit log |
+| ⬡ **Live SOLIDWORKS COM Workbench** | Operates directly on **unsaved in-memory documents** (`Part1` / `Assembly1`) via `cad exec`, `live-status` & `feature` — pre-loads `sw_boilerplate` + `cad_math`, mm helpers (`circle_mm`, `rect_mm`, `box_mm`, `cylinder_mm`, `polygon_mm`, `extrude_mm`, `cut_mm`, `revolve_deg`, `fillet_mm`, `chamfer_mm`, `shell_mm`, `mirror_about`), **`list_sketches()`**, **`list_features()`**, explicit `sketch='SketchN'`, **`edit_extrude_mm()`** in-place edits, **`delete_feature()`**, **`undo()`**, mates, interference check, multi-view renders & URDF export |
+| ⬢ **Universal CAD / CAE / EDA / 3D** | **Siemens NX 2007+** (live GUI bridge, multi-part `nx_mini_drone`, `nx_modern_cup`, lossless Parasolid `.x_t`), full **ANSYS v241** Workbench & multi-physics (`/ansys`: Discovery 2024 R1 GPU Explore `--run-script`, MAPDL, Fluent CFD/CHT/VOF, CFX, CFD-Post, Icepak, SystemCoupling FSI, optiSLang, Aqwa, Polyflow, ACP, Additive, Motion, FENSAP-ICE, TurboGrid, SIwave, Lumerical, EnSight, DPF), **SIMULIA Abaqus**, AutoCAD, Fusion 360, Inventor, FreeCAD, Blender, OpenSCAD, KiCad, CATIA, Creo, Rhino, COMSOL, SALOME, Inkscape + pure-Python Mesh/2D |
+| ▤ **Cross-OS App Discovery & Single-Window Reuse** | Native indexing on **Windows** (`Get-StartApps`, `.lnk`, `App Paths`, dynamic `ANSYS Inc`, `shell:AppsFolder`), **macOS** (`.app` bundles & Chrome PWAs), and **Linux** (Snap, Flatpak, AppImage, `.desktop`, `gtk-launch`). Enforces **strict single-window reuse** across `apps` AND `bash` (blocks duplicate GUI spawns on Win/macOS/Linux while still allowing `/export=`, `--export`, `--headless`, `--batch`, `--version`, `--help`) |
+| ◈ **Smart 6-Domain Multi-Model Router** | Dynamically routes each turn across **`vision`, `cad`, `coding`, `research`, `reasoning`, and `fast`** using newest-measured latency, healthy non-snail capability pools, **single-route-per-turn locking** (no mid-turn model thrashing), transient `systemHint` injection (prevents history bloat), 429 RPM rotation, empty-response cooldown & automatic failover across NVIDIA Build, OpenAI, Claude, Gemini, Groq, OpenRouter & Ollama |
+| 🧠 **Adaptive Local RL & 3× `Ctrl+C`** | Background contextual-bandit learner (`/rl status \| train \| best`) improves local model selection and injects distilled failure lessons (never modifies remote LLM weights). `Ctrl+C` cancels the running task immediately on press 1 (including live voice abort) and exits cleanly on 3 consecutive presses |
+| ⬢ **Elastic Infinity Army, Bots & Dots** | Wave-batched multi-agent **`/swarm`** & **`/army`** (`--agents N`, `--parallel P`) running 4-phase Architect → Build → Verify → Fix workflows, **16 built-in persistent specialist bots** (`/bots` / `/grokbot`) plus custom bots, and ambient goal-watching **`/dots`** |
+| ⛭ **Robotics Sims & Edge SBCs** | **NVIDIA Isaac Sim**, Isaac Lab, **MuJoCo** (MJCF gen/validate), Gazebo, Webots, CoppeliaSim, RViz 2, Foxglove, PlotJuggler, MATLAB/Simulink, ROS 2 scaffolding, URDF/SDF validation, FK/IK/PID/torque math — built for **Raspberry Pi** and **NVIDIA Jetson** |
+| ▶ **Media Studio (Video & Photo)** | Local FFmpeg + Pillow editing (`/media`, `/video`, `/photo`, `nammy media`): trim, concat, 9:16 Reels/Shorts blur-pad, speed, color grading, titles, `.srt` subtitles, audio mastering (`-16 LUFS`), GIFs, slideshows, animated title-card MP4, photo edits + BYOK AI image/video generation |
+| § **Document Studio & Research Orchestrator** | **16 doc types** (`/patent`, `/paper`, `/article`, `/doc`: patent, paper, article, whitepaper, PRD, SRS, RFC, ADR, manual, thesis, report, pitch-deck, resume, SOP, case-study, blog) with USPTO/EPO/PCT claim validator, IEEE/ACM/arXiv IMRaD validator, pure-JS `.docx`/`.tex`/`.bib`/`.html` export & **`/orchestrate`** parallel search across **arXiv, CrossRef, OpenAlex, PubMed** with live DOI verification |
+| 🌐 **Full-Stack Web, Mobile & Desktop Scaffolds** | **23 built-in scaffolds**: `static-web`, `jquery-bootstrap`, `lamp-php`, `flask`, `django`, `express`, `fastapi`, `react`, `vue`, `sveltekit`, `nextjs`, `fullstack-ts`, `graphql-api`, `websocket-chat`, `pwa`, `react-native-expo`, `flutter`, `electron`, `tauri`, `node`, `python`, `rust`, `go` |
+| ◈ **56 Themes, 21 Display Fonts, 13 FX & 14 Loaders** | Full-terminal truecolor themes (`/theme`, cleanly restored on exit), **21 Unicode display font presets** (`/font`, with raw live previews) + **14 OS TTF font recommendations**, **13 live terminal animations** (`/fx`: `stars`, `boot`, `matrix`, `radar`, `wave`, `pulse`, `dna`, `tunnel`, `cube`, `spectrum`, `neural`, `aurora`, `tour`), and **14 task-aware kinetic loaders** (`/loaders`) |
+| ⌨ **Live `/` Palette, Prompt Coach & Productivity** | Zero-flicker `/` autocomplete with argument hints & work previews, real-time inline ghost text + Prompt Suggestions (`Tab` accept · `Alt+S` cycle · `→` accept ghost), `/suggest`, `/enhance`, **bracketed multi-line paste chips**, live steering dock while busy, `/canvas`, `/deep-research`, `/preset`, `/calc` (safe zero-`eval` sci-calc & unit converter), `/notes`, `/bookmark`, `/focus` (`/pomodoro`), `/timer`, `/sysmon` |
+| ⇄ **Connect to ANY IDE / AI App (MCP)** | Built-in **MCP stdio server** (`nammy mcp serve [--all]`) + 1-command **`nammy ide setup <vscode\|cursor\|windsurf\|claude\|cline\|continue\|zed\|all>`** — expose CAD, Discovery, Desktop, Robotics, Media & Docs inside your editor |
+| ▣ **Local History, Snapshots & Security** | Full SQLite-free local chat DB with `/history` (`Ctrl+R` rename, resume, fork, search, full interleaved command/tool timeline), git-free **`/snapshot`** save/restore, API keys stored locally in `~/.nammy-cli/auth.json` (mode `0600`), zero telemetry, and pure-JS cross-platform portability |
 
 ---
 
-## 📦 Install
+## ◎ Unified `/nammy` — Hands-Free Voice, Floating Orb & Desktop Control
+
+One command launches the complete **Skydive + Freefall + NOCA** runtime:
+
+```bash
+# Open-mic continuous hands-free mode (NO wake word required by default)
+/nammy
+
+# Execute a task immediately with live voice narration + background desktop control
+/nammy open SOLIDWORKS and create a new part
+
+# Optional flags (combine freely)
+/nammy --wake                         # Require "Hey Nammy" prefix (noisy rooms)
+/nammy --once                         # Listen for one utterance, execute, then return
+/nammy --ptt                          # Push-to-talk via global Ctrl+Space hotkey (Windows)
+/nammy --mute                         # Listen & execute silently (no TTS playback)
+/nammy --no-narrate                   # Speak final smart answer only (skip step narration)
+/nammy --mic "Microphone Array"       # Pin a specific hardware input device
+/nammy --voice indian                 # Presets: auto|male|female|andrew|brian|william|indian|oliver|ava|emma|<voiceId>
+/nammy --lang auto                    # Native auto-detection across 30+ languages (en, hi, es, fr, de, ja, ko, ...)
+
+# Subcommands for inspection, background targeting & safety control
+/nammy status                         # Full voice, daemon, Safety Gate & NOCA readiness
+/nammy widget on|off|status|demo      # Floating bottom-center smoky starry logo orb
+/nammy app <window|pid|clear>         # Bind/unbind target window for app-scoped Ghost Cursor
+/nammy cursor [background|foreground] # Background UIA/PostMessage (default) vs physical mouse
+/nammy noca <task>                    # Run strict NOCA Planner → Executor → Assessor loop
+/nammy ui-tree [filter]               # Inspect live accessibility controls & coordinates
+/nammy pause | resume                 # Pause or resume desktop automation immediately
+/nammy safety | audit | daemon        # Safety Gate state, redacted JSONL audit & warm daemon
+```
+
+**Built-in voice & safety engineering:**
+- **Open-mic default & real-time interrupt:** speak naturally without repeating a wake word. Say **`"stop"`**, **`"cancel"`**, **`"mute"`**, **`"unmute"`**, or **`"stop listening"`** mid-task for immediate control — or start a new instruction to steer live.
+- **Clean neural STT & zero hallucinations:** auto-skips virtual/loopback default mics, applies real-time `ffmpeg` `highpass=100` / `lowpass=7500` / `afftdn` noise reduction, runs a persistent warm **`faster-whisper`** offline worker with tuned `no_speech_threshold` / `log_prob_threshold` and silence/repetition hallucination filters.
+- **Human-like multilingual TTS:** powered by **Microsoft Multilingual Neural** (`edge-tts`, defaulting to `en-US-AndrewMultilingualNeural` with automatic native switching across 30+ languages & Hinglish, MP3 caching, and TTS echo suppression so the mic never hears itself). Offline fallbacks include Windows `System.Speech`, macOS `say`, and Linux `espeak-ng`.
+- **Cross-OS floating logo orb:** transparent icon-only bottom-center smoky starry orb synced live to agent state (`UpdateLayeredWindow` on Windows, native Tk orb on macOS/Linux).
+- **Hard Safety Gate & background isolation:** blocks passwords, payments, secrets, and destructive hotkeys (fails closed headless), enforces `obsId` TOCTOU freshness checks before mutating GUI actions, scans captured UI text for prompt injection, and records redacted audit logs to `~/.nammy-cli/desktop-audit.jsonl`.
+
+---
+
+## ⚡ Instant Zero-LLM Actions & Live SOLIDWORKS COM Workbench
+
+### Tier 1 — Zero-LLM Fast-Intents (~0.2–1.0s, always verified)
+
+Crisp single-step requests bypass the LLM completely, execute directly against the OS or live COM API, and verify the real outcome (PID check / active document / feature count):
+
+| Category | Natural Voice or Text Examples |
+|---|---|
+| **OS & System** | `"what time is it"`, `"today's date"`, `"battery level"`, `"cpu usage"`, `"ram usage"`, `"running apps"`, `"take a screenshot"` |
+| **Apps (EN + Hinglish/Hindi)** | `"open WizTree"`, `"open VS Code"`, `"SOLIDWORKS kholo"`, `"close Chrome"`, `"WizTree band karo"` |
+| **SOLIDWORKS Docs & Planes** | `"create a new part in SOLIDWORKS"`, `"new assembly in SOLIDWORKS"`, `"select Front Plane"`, `"start a sketch on Top Plane"`, `"zoom to fit"` |
+| **Sketches & Primitives** | `"create a 100x100mm rectangle"`, `"create a 50mm diameter circle"`, `"create a radius 25mm circle"`, `"create a 100x60x20mm box"`, `"create a 40x80mm cylinder"`, `"create a 60mm hexagon"` |
+| **Features & Inspection** | `"extrude 20mm"`, `"cut extrude 10mm"`, `"cut through all"`, `"revolve 360 deg"`, `"2mm fillet"`, `"1mm chamfer"`, `"shell 2mm"`, `"mirror about Right Plane"`, `"mass properties"`, `"bounding box"`, `"export as step"` (`stl`, `iges`, `x_t`, `3mf`, `pdf`, `dxf`, `obj`) |
+
+Conversational prefixes (e.g., *"in the current open SOLIDWORKS window, please now..."*) are stripped automatically, while compound multi-step tasks seamlessly escalate to the full agent loop.
+
+### Tier 2 — Live SOLIDWORKS COM Scripting (`cad exec` / `live-status` / `feature`)
+
+Works directly on **unsaved in-memory documents** (`Part1`, `Assembly1`) with `sw_boilerplate` and `cad_math` pre-imported and mm-unit helpers pre-bound:
+
+- **Sketch & Create:** `circle_mm`, `create_circle`, `rect_mm`, `box_mm`, `cylinder_mm`, `polygon_mm` (accepts flexible `cx`/`cy` and `cx_mm`/`cy_mm` kwargs)
+- **Model & Modify:** `extrude_mm`, `cut_mm` (explicit `sketch="SketchN"` selection!), `edit_extrude_mm` (in-place `ModifyDefinition`), `delete_feature`, `undo`, `revolve_deg`, `fillet_mm`, `chamfer_mm`, `shell_mm`, `mirror_about`
+- **Inspect & Export:** `list_sketches()` (real dimensions, ignoring construction diagonals), `list_features()` (depths & reverse flags), `select_sketch()`, `mass_props()`, `bbox_mm()`, `export_as()`, `zoom_fit()`, `new_part()`, `new_assembly()`
+- **Full `sw_boilerplate` Library:** assembly mates (`mate_planes`, `mate_concentric`), `insert_component`, `check_interference`, `set_material_preset`, `render_views` (multi-view PNG + contact sheet), `export_urdf`, and `win32com` `_oleobj_` safety guards.
+
+---
+
+## ▤ Cross-OS App Discovery & Single-Window Reuse
+
+- **Windows:** `Get-StartApps`, Start Menu `.lnk` target resolution, Registry `App Paths`, dynamic `ANSYS Inc` version discovery, and `shell:AppsFolder` launches.
+- **macOS:** depth-2 `.app` bundle scanning across system & user Applications plus Chrome PWAs.
+- **Linux:** Snap, Flatpak, AppImage, parsed `.desktop` entries, and `gtk-launch`.
+- **Single-window enforcement (Windows, macOS, Linux):**
+  - `apps` normalizes process names across bitness/architecture/version suffixes (`WizTree` ↔ `WizTree64.exe`, aliases like `solidworks` → `SLDWORKS`, `nx` → `ugraf`, `.lnk`/`.desktop` targets, macOS `.app` arguments) and **reuses running windows** instead of spawning duplicates.
+  - Opening a file with `apps open` (`path` + `name`) reuses the open window or routes via the OS file handler.
+  - `bash` blocks duplicate GUI launches via `start "" ...exe` / direct `C:\...exe` (Windows), `open -n -a` (macOS), and `gtk-launch` / backgrounded GUI processes (Linux) while **allowing headless/CLI flags** (`/export=`, `--export`, `--headless`, `--batch`, `--version`, `--help`).
+
+---
+
+## ◈ Smart Multi-Model Router & Adaptive RL
+
+When `/router on` is enabled (automatic on NVIDIA Build free-tier setups):
+
+1. **6 Task Domains:** classifies every turn into `vision`, `cad`, `coding`, `research`, `reasoning`, or `fast`.
+2. **Newest-Measured Latency & Capability Pools:** ranks live healthy models using the freshest probe latency and non-snail capability pools (preferring strong fast models like `nvidia/nemotron-3.5-super-vl-120b-a12b` over slow/tiny fallbacks for CAD & coding).
+3. **Single-Route-Per-Turn Lock:** locks the chosen model for the entire turn (`routedThisTurn`) — no mid-turn thrashing between models while still failing over cleanly if a provider returns 429/timeout/empty.
+4. **Clean Context & Voice Speed:** injects live CAD/desktop state as a transient `systemHint` (keeps chat history compact) and clamps voice turns to low latency (`effort=low`, `temp<=0.2`, `maxTokens<=4096`).
+5. **Adaptive Local RL (`/rl`):** tracks outcome latency/errors in a local contextual bandit (`~/.nammy-cli/rl-policy.json`) to rank models per domain and inject distilled failure lessons. *(Does not modify remote model weights.)*
+
+---
+
+## ▣ Install
 
 **One-line user-space install** (zero `sudo`, zero Admin, zero `E404`/`EACCES` — works on Ubuntu, Kali, BlackArch, macOS, Windows, WSL, Termux):
 
@@ -91,12 +177,14 @@ curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/ma
 irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.ps1 | iex
 ```
 
-**Update anytime (git checkouts & public release installs):**
+**Update anytime (directly inside the terminal — SHA-256 verified):**
 ```bash
 nammy-cli update
+# or inside an interactive chat:
+/update
 ```
 
-Windows installer automatically sets up Node.js, checks for real Python 3 (skipping Microsoft Store stubs), installs Python 3.12 via `winget` when missing, and installs `pywin32`, `pillow`, and `numpy` for SolidWorks/CAD/Mesh automation.
+The Windows installer checks for Node.js, skips Microsoft Store Python stubs to find or install real Python 3.12 via `winget`, and installs `pywin32`, `pillow`, and `numpy` for SOLIDWORKS/CAD/Mesh automation.
 
 Prebuilt binaries & checksums are published under [Releases](https://github.com/namanharshwal/nammy-cli-releases/releases/latest) (`nammy-cli-dist.tar.gz`, `nammy-cli-dist.zip`, `SHA256SUMS.txt`).
 
@@ -110,27 +198,27 @@ nammy doctor
 
 ---
 
-## 🚀 60-Second Start (NVIDIA Build — Free Tier & Live Models)
+## ⚡ 60-Second Start (NVIDIA Build — Free Tier & Live Models)
 
 ```bash
 # 1. Guided browser login — auto-opens https://build.nvidia.com with step-by-step
 #    signup/API-key instructions, saves key (0600), syncs & probes live models!
 nammy login nvidia
 
-# 2. Launch the Crystal-Prism Workbench directly (`nammy chat` still works as alias)
+# 2. Launch the interactive workbench (`nammy chat` works as an alias)
 nammy-cli --stream
 ```
 
 *(Pass `--no-browser` or `--skip-probe` to `nammy login nvidia` anytime.)*
 
-Inside chat try `/skydive <task>`, `/voice`, `/preset`, `/canvas <topic>`, `/orchestrate <topic>`, `/patent <title>`, `/paper <title>`, `/deep-research <topic>`, `/model`, `/router on`, `/effort`, `/settings`, `/history`, `/dashboard`, `/verify [fix]`, `/snapshot`, `/doctor --deep`, `/grill-me`, `/goal <task>`, `/swarm <task>`, `/arena <prompt>`, `/cad`, or `!git status`.
+Inside chat try `/nammy`, `/suggest`, `/enhance <draft>`, `/model`, `/router on`, `/cad`, `/ansys`, `/abaqus`, `/isaac`, `/mujoco`, `/swarm <task>`, `/bots`, `/dots`, `/voice`, `/media`, `/preset`, `/canvas <topic>`, `/orchestrate <topic>`, `/patent <title>`, `/paper <title>`, `/deep-research <topic>`, `/fx tour`, `/loaders`, `/theme`, `/font`, `/rl status`, `/effort`, `/settings`, `/history`, `/verify [fix]`, `/snapshot`, `/doctor --deep`, or `!git status`.
 Get a free API key at [build.nvidia.com](https://build.nvidia.com) and run `nammy login nvidia`.
 
-> Note: `nammy-cli` maximizes free-tier efficiency (smart routing, trimmed tool payloads, auto-compaction, output continuation across calls, automatic failover across live models). Provider-side rate limits, account availability, and credits are always controlled by NVIDIA Build.
+> Note: `nammy-cli` maximizes free-tier efficiency (smart routing, trimmed tool payloads, auto-compaction, output continuation across calls, 429 RPM rotation, automatic failover across live models). Provider-side rate limits, account availability, and credits are always controlled by NVIDIA Build.
 
 ---
 
-## 🤖 Connect a Model
+## ◆ Connect a Model
 
 nammy-cli speaks **three dialects** — all with **true SSE streaming** and tool calling:
 
@@ -147,7 +235,7 @@ nammy model set <name> <dialect> <endpoint> <model-id> <API_KEY_ENV_NAME>
 nammy model use <name>
 ```
 
-### 🆓 Free endpoints
+### Free endpoints
 
 | Provider | Endpoint | Key env | Get a key |
 |---|---|---|---|
@@ -155,18 +243,18 @@ nammy model use <name>
 | **Groq** | `https://api.groq.com/openai/v1` | `GROQ_API_KEY` | [console.groq.com](https://console.groq.com) — free tier |
 | **OpenRouter** | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY` | [openrouter.ai](https://openrouter.ai) — models tagged `:free` |
 | **Google AI Studio** | `https://generativelanguage.googleapis.com/v1beta` | `GEMINI_API_KEY` | [aistudio.google.com](https://aistudio.google.com) — free tier |
-| **Ollama** 🏠 | `http://localhost:11434/v1` | `OLLAMA_API_KEY` *(set any value)* | [ollama.com](https://ollama.com) — 100% local, offline |
-| **LM Studio** 🏠 | `http://localhost:1234/v1` | `LMSTUDIO_API_KEY` *(set any value)* | [lmstudio.ai](https://lmstudio.ai) — 100% local, offline |
+| **Ollama** *(offline)* | `http://localhost:11434/v1` | `OLLAMA_API_KEY` *(any value)* | [ollama.com](https://ollama.com) — 100% local |
+| **LM Studio** *(offline)* | `http://localhost:1234/v1` | `LMSTUDIO_API_KEY` *(any value)* | [lmstudio.ai](https://lmstudio.ai) — 100% local |
 
-> 🏠 **Fully offline:** Ollama and LM Studio run models on your own machine —
-> ideal for Jetson, Raspberry Pi, and air-gapped environments. Local servers
-> don't issue keys, so set the env var to any placeholder value.
+> **Fully offline:** Ollama and LM Studio run models on your own machine — ideal for Jetson,
+> Raspberry Pi, and air-gapped environments. Local servers don't issue keys, so set the env
+> var to any placeholder value.
 
 ```bash
 # Free — NVIDIA Build (live streaming model probe + automatic failover)
 nammy model set nvidia openai-compatible https://integrate.api.nvidia.com/v1 nvidia/nemotron-3.5-super-vl-120b-a12b NVIDIA_API_KEY
 
-# Free — Groq (blazing fast)
+# Free — Groq (ultra-low latency)
 nammy model set groq openai-compatible https://api.groq.com/openai/v1 llama-3.3-70b-versatile GROQ_API_KEY
 
 # Free — OpenRouter (pick any model tagged ":free")
@@ -179,7 +267,7 @@ nammy model set gemini gemini https://generativelanguage.googleapis.com/v1beta g
 nammy model set ollama openai-compatible http://localhost:11434/v1 llama3.2 OLLAMA_API_KEY
 ```
 
-### 💳 Paid endpoints
+### Paid endpoints
 
 | Provider | Endpoint | Dialect | Key env |
 |---|---|---|---|
@@ -202,110 +290,76 @@ nammy model set gemini gemini https://generativelanguage.googleapis.com/v1beta g
 nammy model set openai openai-compatible https://api.openai.com/v1 gpt-4o OPENAI_API_KEY
 ```
 
-> 💡 Model names change often — copy the exact model ID from your provider's catalog.
 > Manage everything with `nammy model list`, `nammy model use <name>`, `nammy model remove <name>`,
 > and override per-run with `nammy --model <name> "task"`.
 
 ---
 
-## 🎯 Use Cases
+## ▸ Quick Use Cases
 
-**💻 Write & refactor code**
+**Write & refactor code**
 ```bash
 nammy "add input validation to src/api/users.js and update the tests"
 nammy "convert this project's callbacks to async/await"
 ```
 
-**🐳 DevOps & infrastructure**
+**DevOps, Git & databases**
 ```bash
 nammy docker ps
 nammy "write a docker-compose.yml for postgres, redis and my app, then verify it"
-nammy deploy docker
-nammy monitor system
-```
-
-**🌿 Git workflows**
-```bash
-nammy git status
-nammy git commit "feat: add streaming chat"
-nammy github create-issue --owner me --repo my-repo --title "Bug report"
-```
-
-**🗄️ Data & databases**
-```bash
-nammy db list
+nammy git status && nammy git commit "feat: add streaming chat"
 nammy db query --query "SELECT * FROM users LIMIT 5" --connect sqlite:///app.db
-nammy "design a schema for a multi-tenant billing system and write the migration"
-```
-
-**🌐 Research & automation**
-```bash
-nammy "compare the top 3 JS task runners and write a summary to report.md"
-nammy curl https://api.github.com/zen
-nammy webhook send deploy '{"status":"success"}'
-```
-
-**🤖 Everyday automation**
-```bash
-nammy task add "nightly-backup" "0 2 * * *" "nammy backup create nightly"
 nammy ssh exec --host myserver --user root --command "df -h"
-nammy lint src/ --fix && nammy test
+nammy task add "nightly-backup" "0 2 * * *" "nammy backup create nightly"
 ```
 
-**💬 Interactive Workbench & Live Steering**
+**Interactive workbench & live steering**
 ```bash
 nammy-cli
-# startup menu: start new chat, open previous chat, pick a theme, OR open settings!
-# (or pass flags directly: nammy-cli --stream · nammy-cli --resume <id> · nammy chat)
-# inside the session (pinned bottom textbox lets you steer live while busy!):
-#   /model · /router on · /effort · /verify [fix] · /snapshot · /history (Ctrl+R)
-#   /grill-me · /goal · /swarm · /arena · /doctor --deep · /cad · /exit
-# hotkeys: Alt+M (model picker) · Shift+Tab (mode) · Ctrl+O (expand) · Esc×2 (stop)
+# startup menu: start new chat, open previous chat, pick a theme, OR open settings
+# hotkeys: Alt+M (model picker) · Shift+Tab (mode) · Ctrl+O (expand)
+#          Ctrl+C (cancel task; 3× to exit) · Esc×2 (stop) · Tab (accept suggestion)
+#          Alt+S (cycle prompt suggestion) · Ctrl+R (rename chat in /history)
 ```
 
-**🏗️ Universal CAD / CAE / EDA / 3D**
+**Universal CAD / CAE / Robotics**
 ```bash
-nammy cad status                              # discover every installed suite
+nammy cad status                              # discover every installed CAD/CAE suite
 nammy cad nx live mini_drone.py               # watch Siemens NX build & edit live
 nammy cad fusion script bracket.py            # install script + manifest (Shift+S)
 nammy cad open part.dwg                       # auto-routes by extension or imports
+nammy robotics sim-status                     # inspect Isaac Sim / MuJoCo / ROS 2
 ```
 
 ---
 
-## ⌨️ Command Reference
+## ⌨ Command Reference
 
 | Area | Commands |
 |---|---|
-| **Agent** | `nammy "task"` · `nammy chat [--stream]` · `nammy --model <name> "task"` |
-| **Models & Routing** | `nammy model list\|set\|use\|remove` · `nammy login nvidia` · `nammy nvidia sync\|test\|status` · `/router [on\|off\|status]` |
-| **Quality & Safety** | `/verify [fix]` · `/snapshot [save\|list\|restore]` · `/rewind` · `/undo` · `/doctor [--deep]` · `/diff` · `/review` |
-| **Media Studio** | `nammy media\|video\|photo <action>` · `/media` · `/video` · `/photo` (trim, concat, 9:16 Reels, color grade, subtitles, audio, GIF, slideshow, title-card, photo-edit, image/video gen) |
-| **Desktop, Process & Voice** | `nammy desktop <action>` · `/skydive <task>` · `/ps`, `/top` (inspect/kill tree/priority/launch) · `nammy voice` · `/voice [listen\|auto\|off]` · `/speak` |
-| **Power Modes** | `/preset [list\|use <name>]` · `/canvas <topic>` · `/deep-research <topic>` · `/login [nvidia\|gemini\|groq\|claude]` |
-| **CAD / CAE / Robotics Sims** | `nammy cad status\|validate\|live\|script\|open\|export` · `nammy robotics sim-status\|gen-mujoco\|gen-isaac\|launch-sim\|validate` · `/isaac` · `/mujoco` · `nammy hardware [--json]` |
-| **History & State** | `nammy history list\|last\|show\|search\|rename\|tag\|fork` · `/history` (`Ctrl+R` rename) · `/resume` · `/pin` · `/memory` |
-| **Code** | `nammy lint [--fix]` · `nammy test [--watch]` · `nammy build [--prod]` |
-| **Git & GitHub** | `nammy git <subcommand>` · `nammy github <action>` |
-| **Ops** | `nammy docker <action>` · `nammy pkg <action>` · `nammy db <action>` · `nammy ssh <action>` · `nammy apps <action>` |
-| **Ship** | `nammy deploy <target>` · `nammy monitor <target>` · `nammy ci status` |
-| **Setup & Extras** | `nammy init` · `nammy config` · `nammy dotenv` · `nammy secret` · `nammy scaffold` · `nammy webhook` · `nammy task` · `nammy backup` · `nammy health` · `nammy metrics` |
+| **Unified Voice & Desktop** | `/nammy [task] [--once\|--wake\|--mute\|--no-narrate\|--ptt\|--mic\|--voice\|--lang]` · `/nammy status\|widget\|app\|cursor\|noca\|ui-tree\|pause\|resume\|safety\|audit\|daemon` · `nammy desktop <action>` · `/voice [live\|listen\|auto\|off]` · `/speak` · `/ps` · `/top` |
+| **Agent & Multi-Agent** | `nammy "task"` · `nammy chat [--stream]` · `/goal` · `/boost` · `/grill-me` · `/learn` · `/swarm [--agents N]` · `/army [--agents N --parallel P]` · `/bots` (`/grokbot`) · `/dots` · `/agents` · `/subagent` · `/workflow` · `/teamwork` |
+| **Models, Routing & RL** | `nammy model list\|set\|use\|remove` · `nammy login nvidia` · `nammy nvidia sync\|test\|status` · `/model` · `/models` · `/router [on\|off\|status]` · `/effort` (`/levels`) · `/preset` · `/rl [status\|train\|best]` · `/arena` |
+| **Prompt Coach & Power Modes** | `/suggest [topic]` · `/enhance <draft>` · `/canvas <topic>` · `/deep-research <topic>` · `/orchestrate <topic>` · `/patent` · `/paper` · `/article` · `/doc` (`/docs`) |
+| **CAD / CAE / Robotics Sims** | `nammy cad status\|validate\|live\|script\|open\|export` · `/cad` · `/ansys` · `/abaqus` · `nammy robotics sim-status\|gen-mujoco\|gen-isaac\|launch-sim\|validate` · `/isaac` · `/mujoco` · `nammy hardware [--json]` |
+| **Media Studio** | `nammy media\|video\|photo <action>` · `/media` · `/video` · `/photo` |
+| **Quality, Safety & Files** | `/verify [fix]` · `/snapshot [save\|list\|restore]` · `/rewind` · `/undo` · `/diff` · `/review` · `/doctor [--deep]` · `/image` · `/init` · `/tools` · `/skills` · `/hooks` · `/mcp` · `/schedule` · `/browser` · `/artifact` |
+| **History & Session** | `nammy history list\|last\|show\|search\|rename\|tag\|fork` · `/history` (`/conversations`, `/chats`) · `/resume` · `/fork` · `/new` · `/rename` · `/search` · `/compact` · `/context` · `/usage` · `/cost` · `/dashboard` · `/hud` · `/export` · `/copy` · `/retry` · `/pin` · `/memory` |
+| **Themes, FX & Utilities** | `/theme` (56) · `/font` (21 + 14 TTF) · `/fx [mode\|tour\|on\|off]` (13) · `/loaders` (14) · `/stars` · `/calc` · `/notes` · `/bookmark` · `/focus` (`/pomodoro`) · `/timer` · `/sysmon` · `/settings` · `/config` · `/shortcuts` · `/update` |
+| **Dev, Ops & Ship** | `nammy lint [--fix]` · `nammy test [--watch]` · `nammy build [--prod]` · `nammy git` · `nammy github` · `nammy docker` · `nammy pkg` · `nammy db` · `nammy ssh` · `nammy apps` · `nammy deploy` · `nammy monitor` · `nammy ci status` · `nammy scaffold` · `nammy webhook` · `nammy task` · `nammy backup` · `nammy health` · `nammy metrics` |
 
 **Extend further with plugins (`nammy plugin`), MCP servers (`nammy mcp`), and native IDE integration (`nammy ide`)** — connect `nammy-cli` into any editor or connect any external tool into `nammy-cli`.
 
 ---
 
-## 🔌 Connect to VS Code, Cursor, Windsurf, Claude, Cline, Continue, Zed, JetBrains & Neovim
+## ⇄ Connect to VS Code, Cursor, Windsurf, Claude, Cline, Continue, Zed, JetBrains & Neovim
 
-`nammy-cli` ships a built-in **MCP (Model Context Protocol, 2024-11-05) stdio server** (`nammy mcp serve`). Connect it in **one command** to give VS Code Copilot Agent, Cursor, Windsurf, Claude Desktop, Cline, Continue.dev, Zed, JetBrains, or Neovim full access to `nammy-cli`'s CAD/CAE (`nx`, `solidworks`, `ansys`, `abaqus`), Skydive desktop control (`desktop click-element` / `ui-tree` / screenshots), Robotics (`isaac`, `mujoco`, `ros2`), Media Studio, Process Manager, Hardware, History, and Filesystem tools!
+`nammy-cli` ships a built-in **MCP (Model Context Protocol, 2024-11-05) stdio server** (`nammy mcp serve`). Connect it in **one command** to give VS Code Copilot Agent, Cursor, Windsurf, Claude Desktop, Cline, Continue.dev, Zed, JetBrains, or Neovim full access to `nammy-cli`'s CAD/CAE (`nx`, `solidworks`, `ansys`, `abaqus`), background desktop control (`desktop click-element` / `ui-tree` / screenshots), Robotics (`isaac`, `mujoco`, `ros2`), Media Studio, Process Manager, Hardware, History, and Filesystem tools.
 
 ### 1. One-command auto-setup (merges safely, writes `.nammy.bak` backup)
 
 ```bash
-# Check which IDEs are already linked
-nammy ide status
-
-# Auto-configure individual IDEs (or ALL at once!)
+nammy ide status                    # Check which IDEs are already linked
 nammy ide setup vscode              # VS Code User mcp.json (add --workspace for .vscode/mcp.json)
 nammy ide setup cursor              # ~/.cursor/mcp.json
 nammy ide setup windsurf            # ~/.codeium/windsurf/mcp_config.json
@@ -313,7 +367,7 @@ nammy ide setup claude              # Claude Desktop config
 nammy ide setup cline               # VS Code Cline / Roo Code
 nammy ide setup continue            # Continue.dev (VS Code / JetBrains)
 nammy ide setup zed                 # Zed Editor context_servers
-nammy ide setup all                 # Configure all supported IDEs in one shot!
+nammy ide setup all                 # Configure all supported IDEs in one shot
 
 # Expose ALL 94 tools (default exposes the 16 core engineering/OS/CAD/robotics tools):
 nammy ide setup vscode --all
@@ -361,26 +415,28 @@ nammy ide config vscode --all       # prints JSON snippet with all 94 tools
 
 ---
 
-## 🛠️ Complete Feature & Workflow Reference
+## ◆ Complete Capability Matrix
 
-| Capability | Quick Command / Example |
+| Capability | Key Entrypoint / Details |
 |---|---|
-| **Live `/` command palette** | Type `/`, `/mod`, `/sky`, `/cad`, etc. → `↑`/`↓` move · `Tab` fill + preview · `Enter` run · `Esc` close |
-| **Live prompt suggestions & ghost text** | Type `drone`, `cup`, `ansys`, `debug`, `video`, `patent` → `Tab` accept · `Alt+S` cycle · `→` accept ghost · `/suggest` · `/enhance <draft>` |
-| **Multi-line paste chips** | Bracketed paste (`\x1b[200~`…`\x1b[201~`) + legacy burst coalescing collapses huge pastes into `[Pasted N lines · size]` until you hit `Enter` |
-| **Full chat history + commands** | `/history` (`Ctrl+R` rename, Enter switch) & `/resume` load the **full untruncated timeline** with interleaved slash/shell commands & tool calls |
-| **Siemens NX 2007 live + generators** | `cad generate app="nx" template="nx_mini_drone"\|"nx_modern_cup"` → `validate` → `live` (single watertight solid + `.prt`, lossless `.x_t`, `.stl`) |
-| **ANSYS Discovery 2024 R1 + v241 suite** | `discovery_drone_airflow` (cavity cut + inlet/outlet + MRF probe/rollback), `discovery_import_flow`, `discovery_cup_flow`, APDL, Fluent, CFX, Workbench |
-| **Skydive / Freefall desktop control** | `/skydive live` (`Ctrl+Space` hotkey), sticky window tracking, atomic **`desktop click-element`**, DPI screenshots, vision-model honesty guard, `/skydive resume` |
-| **56 themes + 21 display fonts** | `/theme` (full-terminal truecolor, zero exit residue) + `/font` (21 Unicode display styles + 14 OS TTF recommendations) |
-| **3× `Ctrl+C` & Adaptive RL** | `Ctrl+C` cancels active task on press 1, exits cleanly on 3 consecutive presses; `/rl status\|train\|best` learns local routing & failure hints |
-| **Full-stack web/apps & Swarm** | 23 legacy + modern scaffolds (`static-web` → `nextjs`, `flutter`, `tauri`, `electron`) + `/swarm` 4-phase build/verify/fix |
-| **Patents, Papers & Research** | 16 doc types (`/patent`, `/paper`, `/article`, `/doc` → `.docx`/`.tex`/`.bib`/`.html`) + `/orchestrate` (arXiv/CrossRef/OpenAlex/PubMed + live DOI check) |
-| **Media Studio & Robotics Sims** | `/media`, `/video`, `/photo` (FFmpeg/Pillow) + `/isaac`, `/mujoco`, ROS 2, URDF/SDF, FK/IK/PID, Raspberry Pi & Jetson |
+| **Unified `/nammy` voice + orb** | Open-mic default (`--wake` opt-in), `faster-whisper` + `afftdn`, Microsoft Multilingual Neural TTS (30+ langs), bottom-center smoky starry orb, virtual-mic bypass, echo guard, live `"stop"` abort |
+| **Zero-LLM fast-intent engine** | Instant OS queries, EN/Hinglish/Hindi app open/close, and live SOLIDWORKS COM docs/planes/sketches/features/mass/bbox/export/zoom |
+| **Live SOLIDWORKS COM workbench** | Unsaved in-memory docs (`Part1`), pre-bound `sw_boilerplate` + `cad_math`, `list_sketches`, `list_features`, `select_sketch`, `edit_extrude_mm`, `delete_feature`, `undo`, mates, renders, URDF |
+| **Siemens NX 2007+ & ANSYS v241** | `cad generate app="nx" template="nx_mini_drone"\|"nx_modern_cup"` → `validate` → `live` (`.prt`, lossless `.x_t`, `.stl`); Discovery 2024 R1 GPU Explore, MAPDL, Fluent CFD, CFX, Workbench, Abaqus |
+| **Background Ghost Cursor & NOCA** | `bind-app` scoped Win32 UIA/PostMessage/`TComboBox` `set-value`/`PrintWindow`, `obsId` TOCTOU checks, prompt-injection scan, Planner → Executor → Assessor DAG, Safety Gate, takeover guard |
+| **Cross-OS single-window reuse** | Normalized process matching across Win/macOS/Linux (`WizTree` ↔ `WizTree64.exe`, aliases, `.lnk`/`.desktop`), `apps` + `bash` duplicate GUI guard (headless/export flags allowed) |
+| **Smart 6-domain router & RL** | `vision`, `cad`, `coding`, `research`, `reasoning`, `fast`; newest-measured latency; `routedThisTurn` lock; transient `systemHint`; 429 RPM rotation; `/rl status\|train\|best` |
+| **Elastic Infinity Army, Bots & Dots** | `/swarm` & `/army` wave-batched parallel agents, 16 built-in + custom `/bots` (`/grokbot`), ambient `/dots` watchers |
+| **Live `/` palette & prompt coach** | 118 slash commands with previews, inline ghost text (`Tab` / `Alt+S` / `→`), `/suggest`, `/enhance`, bracketed multi-line paste chips |
+| **56 themes, 21 fonts, 13 FX, 14 loaders** | `/theme` (clean exit restore), `/font` (raw preview + 14 TTF guides), `/fx` (`dna`, `tunnel`, `cube`, `spectrum`, `neural`, `aurora`, `tour`), `/loaders` |
+| **Productivity utilities** | `/calc` (zero-`eval` sci-calc & unit converter), `/notes`, `/bookmark`, `/focus` (`/pomodoro`), `/timer`, `/sysmon` |
+| **Full-stack scaffolds & Media** | 23 legacy + modern scaffolds (`static-web` → `nextjs`, `flutter`, `tauri`, `electron`) + `/media`, `/video`, `/photo` (FFmpeg/Pillow + AI gen) |
+| **Patents, Papers & Robotics** | 16 doc types (`.docx`/`.tex`/`.bib`/`.html`), `/orchestrate` (arXiv/CrossRef/OpenAlex/PubMed + live DOI check), `/isaac`, `/mujoco`, ROS 2, URDF/SDF, FK/IK/PID |
+| **Full chat history & 3× `Ctrl+C`** | `/history` (`Ctrl+R` rename) & `/resume` load untruncated interleaved commands & tool calls; `Ctrl+C` cancels press 1, exits on 3 consecutive presses |
 
 ---
 
-## 🔒 Privacy, Hardening & Reverse-Engineering Protection
+## ⚿ Privacy, Hardening & Reverse-Engineering Protection
 
 - **Two-repo privacy model:** source code lives in a **private** repository; the **public** distribution repository contains only `README.md`, `logo.png`, legal/security files, OS installers, and prebuilt minified release archives + `SHA256SUMS.txt`.
 - **Distribution hardening:** releases are built with `scripts/build.js` + `scripts/obfuscate.js` (comment/whitespace stripping, syntax check with automatic rollback, runtime smoke test, and SHA-256 `integrity.sig`).
@@ -389,17 +445,17 @@ nammy ide config vscode --all       # prints JSON snippet with all 94 tools
 
 ---
 
-## 🔐 API Keys & Security
+## ⚿ API Keys & Security
 
 - Keys come from **environment variables** or `nammy login <provider>`, which stores them locally in `~/.nammy-cli/auth.json` (mode `0600`) — never committed and never logged
-- Conversations, tool logs, and snapshots stay strictly local under `~/.nammy-cli/`
-- Built-in guards block destructive commands; risky operations ask first (skipped only in explicit `/auto` mode)
+- Conversations, tool logs, RL policy, notes, desktop audit logs, and snapshots stay strictly local under `~/.nammy-cli/`
+- Built-in guards block destructive commands; risky operations ask first (skipped only in explicit `/auto` mode); GUI Safety Gate blocks passwords/payments/secrets and fails closed in headless MCP mode
 - `nammy doctor` (or `/doctor --deep` in chat) verifies your whole setup, live model health, CAD suites, robotics stack, and DB in one command
 - **Note on npm & commercial use**: `nammy-cli` is distributed as prebuilt release archives via the public one-line installers above (source repository is private). It ships free under a BYOK (Bring Your Own Key) model today — contact the maintainer via GitHub Issues for commercial licensing inquiries. Third-party CAD/CAE names (SolidWorks, Siemens NX, ANSYS, AutoCAD, Fusion 360, Inventor, CATIA, Creo, Rhino, COMSOL, Abaqus) are trademarks of their respective owners; `nammy-cli` automates user-licensed installations.
 
 ---
 
-## 🖥️ Verified Platforms
+## ▣ Verified Platforms
 
 Every push is verified on real machines via CI — not just compiled, but the installed
 CLI is executed end-to-end on each platform:
@@ -424,7 +480,7 @@ elsewhere. Install Node via `apt`/`pacman` or [nodesource](https://github.com/no
 
 ---
 
-## 📄 Copyright, Ownership & Security
+## § Copyright, Ownership & Security
 
 **© 2026 Naman Harshwal, Developer & Manager. All rights reserved.**
 
@@ -434,7 +490,7 @@ elsewhere. Install Node via `apt`/`pacman` or [nodesource](https://github.com/no
 - **Security Policy & Checksums:** [SECURITY.md](SECURITY.md) (private vulnerability reporting, SHA-256 verification, `integrity.sig`, `.github/CODEOWNERS`)
 - **Citation Metadata:** [CITATION.cff](CITATION.cff)
 
-## 🔗 Links
+## ⇄ Links
 
 [Repository](https://github.com/namanharshwal/nammy-cli-releases) ·
 [Issues](https://github.com/namanharshwal/nammy-cli-releases/issues) ·
@@ -444,6 +500,6 @@ elsewhere. Install Node via `apt`/`pacman` or [nodesource](https://github.com/no
 
 <div align="center">
 
-**If nammy-cli saves you time, a ⭐ helps others find it.**
+**◈ ⟡ If nammy-cli saves you time, bookmark and share it with your team. ⟡ ◈**
 
 </div>
