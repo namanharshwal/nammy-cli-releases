@@ -182,12 +182,12 @@
   function Write-Shims {
     $Entry = Join-Path $InstallDir 'bin\nammy'
     $FallbackNode = if ($script:NodeExe) { $script:NodeExe } else { 'node' }
-    $CmdShim = "@echo off`r`nwhere node >nul 2>nul && (node `"$Entry`" %*) || (`"$FallbackNode`" `"$Entry`" %*)`r`n"
-    $Ps1Shim = "`$n = (Get-Command node.exe -ErrorAction SilentlyContinue | Select-Object -First 1).Source`r`nif (-not `$n) { `$n = '$FallbackNode' }`r`n& `$n '$Entry' @args`r`nexit `$LASTEXITCODE`r`n"
+    $CmdShim = "@echo off`r`nwhere node >nul 2>nul`r`nif %ERRORLEVEL% EQU 0 (`r`n  node `"$Entry`" %*`r`n) else (`r`n  `"$FallbackNode`" `"$Entry`" %*`r`n)`r`n"
     Write-Utf8NoBom (Join-Path $BinDir 'nammy.cmd') $CmdShim
     Write-Utf8NoBom (Join-Path $BinDir 'nammy-cli.cmd') $CmdShim
-    Write-Utf8NoBom (Join-Path $BinDir 'nammy.ps1') $Ps1Shim
-    Write-Utf8NoBom (Join-Path $BinDir 'nammy-cli.ps1') $Ps1Shim
+    # Remove any legacy .ps1 shims so Windows PowerShell's default Restricted
+    # ExecutionPolicy never blocks `nammy` or `nammy-cli` with PSSecurityException.
+    Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $BinDir 'nammy.ps1'), (Join-Path $BinDir 'nammy-cli.ps1')
     Ok "Created shims in $BinDir (nammy-cli and nammy ready immediately)"
   }
 
@@ -306,7 +306,7 @@
     Warn "Optional: install Python 3.12 for SolidWorks/CAD/Mesh: winget install --id Python.Python.3.12 -e --source winget"
   }
 
-  $verOut = (Invoke-NativeQuiet { & (Join-Path $BinDir 'nammy-cli.ps1') --version } | Select-Object -Last 2)
+  $verOut = (Invoke-NativeQuiet { & (Join-Path $BinDir 'nammy-cli.cmd') --version } | Select-Object -Last 2)
   if ($verOut) {
     Ok "nammy-cli ready right now!"
   } else {
