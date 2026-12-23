@@ -174,9 +174,14 @@ When `/router on` is enabled (automatic on NVIDIA Build free-tier setups):
 curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
 ```
 
-**Windows 7/8/10/11 PowerShell:**
+**Windows 7/8/10/11 PowerShell** *(do not use `curl ... | bash` in PowerShell)*:
 ```powershell
 irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.ps1 | iex
+```
+
+**Windows Command Prompt (`cmd.exe`)**:
+```cmd
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.ps1 | iex"
 ```
 
 **Update anytime (directly inside the terminal — SHA-256 verified):**
