@@ -26,7 +26,7 @@ stealing your mouse, verifies its own work, and delivers. Across every OS and ch
 
 **`nammy-cli`** (`◈ ⟡ N a m m y - C L I ⟡ ◈`) is a full-spectrum **agentic terminal workbench**.
 Describe an outcome by keyboard or open-mic voice — it plans, orchestrates **94 registered tools**,
-**124 interactive slash commands**, **26 built-in skills** (plus auto-discovered Claude, Gemini, Codex, Cursor, Windsurf, DeepSeek, Kimi & ZCode skills), **23 app scaffolds**, **16 document types**,
+**125 interactive slash commands**, **38 built-in skills** (plus opt-in **33 verified open-source packs** — `ECC`, `superpowers`, `gsd-core`, CodeRabbit, AAS 3.9k+, UI/UX Pro Max, Vercel, Google Stitch, Android, Expo, Flutter, Microsoft, Anthropic, Scientific — **5,169+ auto-skills** & **415 agents** with `8 ms` warm matching), **23 app scaffolds**, **16 document types**,
 and an **elastic multi-agent swarm** covering software engineering, live **SOLIDWORKS / Siemens NX /
 ANSYS / Abaqus** CAD & CAE, **Isaac Sim / MuJoCo / ROS 2** robotics, **background desktop automation**,
 **neural voice interaction**, **CapCut/Canva-grade media editing**, **patent & IEEE/ACM research
@@ -195,7 +195,14 @@ nammy-cli update
 /update
 # Optional one-command neural voice setup (faster-whisper + edge-tts + ffmpeg)
 nammy voice setup
+# Hardware-aware optional setup wizard (detects GPU/VRAM/RAM/disk — strictly opt-in!)
+nammy setup --check
+nammy setup --pack ecc              # MIT affaan-m/ECC (329 skills, 72 agents, 99 cmds, 22 rule packs)
+nammy setup --pack ecosystem-packs  # 32 AV-scanned MIT/Apache/CC0 web/app/workflow/agent/rules repos
+nammy setup --pack local-ai-video   # Isolated PyTorch CUDA/MPS/ROCm + Diffusers (Wan 2.1 / LTX-Video / SDXL-Turbo)
 ```
+
+> **Continuous execution & clean stop:** Tasks run continuously until complete (no default iteration/token/streak self-stops; opt-in caps via `NAMMY_CAP_TOKENS=1`, `NAMMY_STOP_ON_STREAK=1`, `NAMMY_CONTINUOUS=0`). Press **`Ctrl+C` once** to immediately stop the active task, `/nammy` voice listener, speech, and floating orb (press 3× to exit).
 
 The Windows installer checks for Node.js, skips Microsoft Store Python stubs to find or install real Python 3.12 via `winget`, and installs `pywin32`, `pillow`, and `numpy` for SOLIDWORKS/CAD/Mesh automation. Run `nammy voice setup` (or `/voice setup`) on any fresh OS to install neural voice (`faster-whisper` + `edge-tts`).
 
