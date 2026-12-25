@@ -36,17 +36,12 @@ curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/ma
 
 > **Distribution & Privacy:** Prebuilt, minified archives with published `SHA256SUMS.txt` (source repo is private). API keys stay strictly local (**Windows DPAPI** / POSIX `0600`). Zero telemetry.
 
-### 🎥 Real Live Demo — ANSYS Discovery 2024 R1 Drone Airflow CFD + `nammy-cli`
+### 🎥 Real Live Demos — CAE Simulation & Full-Stack Web UI
 
-<div align="center">
-
-<a href="assets/ansys-drone-cfd-demo.jpg">
-  <img src="assets/ansys-drone-cfd-demo.gif" alt="Real ANSYS Discovery 2024 R1 drone airflow CFD simulation driven alongside nammy-cli terminal" width="100%"/>
-</a>
-
-<sub>Real unedited capture: ANSYS Discovery 2024 R1 quadcopter drone airflow CFD (left) driven alongside <code>nammy-cli</code> live CAD/CAE terminal (right). Click for full-res screenshot.</sub>
-
-</div>
+| ANSYS Discovery 2024 R1 Drone Airflow CFD | Live Crew UI/UX Web Build (Light + Dark Mode) |
+| :---: | :---: |
+| <a href="assets/ansys-drone-cfd-demo.jpg"><img src="assets/ansys-drone-cfd-demo.gif" alt="Real ANSYS Discovery 2024 R1 drone airflow CFD simulation driven alongside nammy-cli terminal" width="100%"/></a> | <a href="assets/web-ui-demo.jpg"><img src="assets/web-ui-demo.gif" alt="Apple-style animated grocery storefront built live by nammy-cli UI/UX Designer crew" width="100%"/></a> |
+| <sub>Real unedited capture: drone CFD airflow + <code>nammy-cli</code> CAD/CAE terminal. Click for full-res.</sub> | <sub>Real unedited capture: <code>LIVE CREW</code> bot building animated e-commerce UI (light & dark). Click for full-res.</sub> |
 
 ---
 
