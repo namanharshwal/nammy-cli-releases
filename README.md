@@ -36,6 +36,18 @@ curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/ma
 
 > **Distribution & Privacy:** Prebuilt, minified archives with published `SHA256SUMS.txt` (source repo is private). API keys stay strictly local (**Windows DPAPI** / POSIX `0600`). Zero telemetry.
 
+### 🎥 Real Live Demo — ANSYS Discovery 2024 R1 Drone Airflow CFD + `nammy-cli`
+
+<div align="center">
+
+<a href="assets/ansys-drone-cfd-demo.jpg">
+  <img src="assets/ansys-drone-cfd-demo.gif" alt="Real ANSYS Discovery 2024 R1 drone airflow CFD simulation driven alongside nammy-cli terminal" width="100%"/>
+</a>
+
+<sub>Real unedited capture: ANSYS Discovery 2024 R1 quadcopter drone airflow CFD (left) driven alongside <code>nammy-cli</code> live CAD/CAE terminal (right). Click for full-res screenshot.</sub>
+
+</div>
+
 ---
 
 ## What is nammy-cli?
