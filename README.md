@@ -10,8 +10,8 @@ Speak or type an outcome in plain language — `nammy-cli` routes to the best li
 runs zero-latency OS and live CAD actions, drives desktop apps in the background without
 stealing your mouse, verifies its own work, and delivers. Across every OS and chip you own.
 
-[![Release](https://img.shields.io/badge/release-v2.3.1-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
-[![Version](https://img.shields.io/badge/version-2.3.1-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
+[![Release](https://img.shields.io/badge/release-v2.3.2-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.3.2-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
 [![License](https://img.shields.io/badge/license-Commercial-red.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-18%2B-339933.svg)](https://nodejs.org/)
 [![Platforms](https://img.shields.io/badge/Win%20%7C%20macOS%20%7C%20Linux%20%7C%20Pi%20%7C%20Jetson-blue.svg)](#-verified-platforms)
@@ -32,7 +32,7 @@ irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/inst
 curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
 ```
 
-> **What's New in `v2.3.1`:** **Expanded `creative-eda-sim` to 16 verified `TRUSTED` MIT/Apache-2.0 repos** (adding official `EpicGames/unreal-engine-skills-for-claude-code-plugin`, `gamedev-skills/awesome-gamedev-agent-skills`, `UnrealXu/UnrealEngine5-Skills`, `quodsoler/unreal-engine-skills`, `db-lyon/ue-mcp`, `arjun988/blender-skills` [94 skills], `EL4CTEO/blender-skills`, and `scenario-labs/skills` — all `hooks=0` via `verifyGitHubRepo()`, GPL-3.0 kept opt-in only, `Apache-2.0` labels corrected & `ChiR24/Unreal_mcp` `prepare` hook disclosed) · **Windows `process kill` auto-appends `.exe`** (and handles `taskkill /IM` safely) · **Stale-RAM version detector** warns live inside chat whenever a newer `nammy-cli` version is installed on disk. *(Includes `v2.3.0` UE5 `cad` superpowers & `SLATE_WM_CHAR_BLOCKED`.)*
+> **What's New in `v2.3.2`:** **Rock-solid SolidWorks 2024 document creation** (`_create_sw_doc()` retries float `NewDocument` across user/ProgramData/MBD templates + dynamic dispatch + native `sw.NewPart()`/`sw.NewAssembly()` fallbacks, keeping `UserControl = True` & `Visible = True` so created parts open visibly instead of leaving old projects!) · **Static helper-import verification in `script_validator.py`** (catches fake `nammy_sw_utils`/`nammy_nx_utils` imports like `sketch_rect`/`extrude_mm`/`mass_props` in `<50ms` with `Did you mean:` hints!) · **Instant `cad status solidworks`** (`<0.2s` instead of `140s` cold boot) · **Fixed `read` `offset` + `limit`/`endLine`** (treats `offset` as 1-based line numbers when paired with `limit`/`endLine`) · **Cloud-skill collision filter** stops `azure-*`/`aws-*`/`gcp-*` from hijacking CAD prompts on `"projects"`. *(Includes `v2.3.1` 16-repo `creative-eda-sim` & `v2.3.0` UE5 superpowers.)*
 
 > **Distribution & Privacy:** Prebuilt, minified archives with published `SHA256SUMS.txt` (source repo is private). API keys stay strictly local (**Windows DPAPI** / POSIX `0600`). Zero telemetry.
 
