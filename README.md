@@ -10,8 +10,8 @@ Speak or type an outcome in plain language — `nammy-cli` routes to the best li
 runs zero-latency OS and live CAD actions, drives desktop apps in the background without
 stealing your mouse, verifies its own work, and delivers. Across every OS and chip you own.
 
-[![Release](https://img.shields.io/badge/release-v2.3.0-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
-[![Version](https://img.shields.io/badge/version-2.3.0-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
+[![Release](https://img.shields.io/badge/release-v2.3.1-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.3.1-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
 [![License](https://img.shields.io/badge/license-Commercial-red.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-18%2B-339933.svg)](https://nodejs.org/)
 [![Platforms](https://img.shields.io/badge/Win%20%7C%20macOS%20%7C%20Linux%20%7C%20Pi%20%7C%20Jetson-blue.svg)](#-verified-platforms)
@@ -32,7 +32,7 @@ irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/inst
 curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
 ```
 
-> **What's New in `v2.3.0`:** **Full Unreal Engine 5 `cad` superpower parity** — new `ue5_boilerplate.py` generator + `cad { app: "unreal", action: "fix-lighting" | "generate" | "results" | "exec" | "relaunch" }` (auto-closes open `.umap` locks, switches lights to `MOVABLE`, recaptures `SkyLight`, clamps `PostProcessVolume` exposure, lowers fog, saves, verifies logs, and relaunches cleanly once) · **Fixed `cad validate` short-circuit bug** (`validate` with `app: "unreal"` or `import unreal` now runs `validateUe5Script` instead of `generic-python ok:true`) · **Hard-blocked fake `BG_OK` on Unreal Slate** (`desktop (type/hotkey)` now returns `SLATE_WM_CHAR_BLOCKED` on `UnrealEditor`, stopping 30× blind `WM_CHAR` console spam!). *(Includes `v2.2.10` anti-hallucination `"not installed"` guard & `v2.2.9` `.uproject` validation.)*
+> **What's New in `v2.3.1`:** **Expanded `creative-eda-sim` to 16 verified `TRUSTED` MIT/Apache-2.0 repos** (adding official `EpicGames/unreal-engine-skills-for-claude-code-plugin`, `gamedev-skills/awesome-gamedev-agent-skills`, `UnrealXu/UnrealEngine5-Skills`, `quodsoler/unreal-engine-skills`, `db-lyon/ue-mcp`, `arjun988/blender-skills` [94 skills], `EL4CTEO/blender-skills`, and `scenario-labs/skills` — all `hooks=0` via `verifyGitHubRepo()`, GPL-3.0 kept opt-in only, `Apache-2.0` labels corrected & `ChiR24/Unreal_mcp` `prepare` hook disclosed) · **Windows `process kill` auto-appends `.exe`** (and handles `taskkill /IM` safely) · **Stale-RAM version detector** warns live inside chat whenever a newer `nammy-cli` version is installed on disk. *(Includes `v2.3.0` UE5 `cad` superpowers & `SLATE_WM_CHAR_BLOCKED`.)*
 
 > **Distribution & Privacy:** Prebuilt, minified archives with published `SHA256SUMS.txt` (source repo is private). API keys stay strictly local (**Windows DPAPI** / POSIX `0600`). Zero telemetry.
 
