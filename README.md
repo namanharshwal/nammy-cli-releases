@@ -10,8 +10,8 @@ Speak or type an outcome in plain language — `nammy-cli` routes to the best li
 runs zero-latency OS and live CAD actions, drives desktop apps in the background without
 stealing your mouse, verifies its own work, and delivers. Across every OS and chip you own.
 
-[![Release](https://img.shields.io/badge/release-v2.2.10-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
-[![Version](https://img.shields.io/badge/version-2.2.10-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
+[![Release](https://img.shields.io/badge/release-v2.3.0-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.3.0-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
 [![License](https://img.shields.io/badge/license-Commercial-red.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-18%2B-339933.svg)](https://nodejs.org/)
 [![Platforms](https://img.shields.io/badge/Win%20%7C%20macOS%20%7C%20Linux%20%7C%20Pi%20%7C%20Jetson-blue.svg)](#-verified-platforms)
@@ -32,7 +32,7 @@ irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/inst
 curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
 ```
 
-> **What's New in `v2.2.10`:** **Deterministic anti-hallucination guard for false `"not installed"` claims** (`detectUnverifiedNotInstalledClaim()` in `AgentLoop` blocks claiming Unreal/SolidWorks/NX/ANSYS/Blender/Unity/Godot/KiCad/MATLAB/AutoCAD/etc. isn't installed without first checking all drives `C:`–`J:`, Registry, and Start Menu via `cad` or `apps`) · **Smart `glob` hints** (warns on empty `*.exe`/app searches that `glob` only scans the workspace folder, and attaches direct `cad { action: "open", app: "unreal" }` guidance on `.uproject` matches). *(Includes `v2.2.9` `bash`/`process` Unreal launch blockers & absolute `.uproject` `glob` paths.)*
+> **What's New in `v2.3.0`:** **Full Unreal Engine 5 `cad` superpower parity** — new `ue5_boilerplate.py` generator + `cad { app: "unreal", action: "fix-lighting" | "generate" | "results" | "exec" | "relaunch" }` (auto-closes open `.umap` locks, switches lights to `MOVABLE`, recaptures `SkyLight`, clamps `PostProcessVolume` exposure, lowers fog, saves, verifies logs, and relaunches cleanly once) · **Fixed `cad validate` short-circuit bug** (`validate` with `app: "unreal"` or `import unreal` now runs `validateUe5Script` instead of `generic-python ok:true`) · **Hard-blocked fake `BG_OK` on Unreal Slate** (`desktop (type/hotkey)` now returns `SLATE_WM_CHAR_BLOCKED` on `UnrealEditor`, stopping 30× blind `WM_CHAR` console spam!). *(Includes `v2.2.10` anti-hallucination `"not installed"` guard & `v2.2.9` `.uproject` validation.)*
 
 > **Distribution & Privacy:** Prebuilt, minified archives with published `SHA256SUMS.txt` (source repo is private). API keys stay strictly local (**Windows DPAPI** / POSIX `0600`). Zero telemetry.
 
