@@ -10,8 +10,8 @@ Speak or type an outcome in plain language — `nammy-cli` routes to the best li
 runs zero-latency OS and live CAD actions, drives desktop apps in the background without
 stealing your mouse, verifies its own work, and delivers. Across every OS and chip you own.
 
-[![Release](https://img.shields.io/badge/release-v2.4.0-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
-[![Version](https://img.shields.io/badge/version-2.4.0-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
+[![Release](https://img.shields.io/badge/release-v2.5.0-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.5.0-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
 [![License](https://img.shields.io/badge/license-Commercial-red.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-18%2B-339933.svg)](https://nodejs.org/)
 [![Platforms](https://img.shields.io/badge/Win%20%7C%20macOS%20%7C%20Linux%20%7C%20Pi%20%7C%20Jetson-blue.svg)](#-verified-platforms)
@@ -32,7 +32,7 @@ irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/inst
 curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
 ```
 
-> **What's New in `v2.4.0`:** **Tuple-safe SolidWorks `check_interference()`** (fixes `'tuple' object is not callable` on SolidWorks 2024 + dynamic COM fallback & explicit `ok: false` on errors) · **Real AST call-signature checking** for both `nammy_sw_utils` & `nammy_nx_utils` (catches bad kwargs & missing args like `sketch_rectangle` in <0.1s with exact signatures) · **Unverified `"no interference"` claim guard** in `AgentLoop` · **Fusion 360 `/10` cm-unit check fix** & app-aware CAD signature hints. *(Includes `v2.3.3` `mm()`/`cm()` exports, undefined-`doc` check, and CAD skill/glob isolation.)*
+> **What's New in `v2.5.0` (Deep Security, Performance & Reliability Sweep):** **Eliminated N-copy `role:'system'` prompt blowup** (2×–10× fewer tokens & faster TTFT) · **Command/flag/template injection hardening** (`git`, `docker`, `pkg`, `ssh`, AppleScript, PowerShell smart-quotes, `image_gen` SSRF/exfil, `rm` symlink escape, `secrets` v2 `scrypt`+12B GCM IV, Gemini `x-goog-api-key`, `nx_live_bridge` Host check, `ecosystem_packs` static scan) · **Massive speedups** (cached `detectHardware()`, `nvidia` cache + atomic writes, `rl-policy`, `auth.json`, `skills` 1.5KB header + disk index + pre-tokenized WeakMap, debounced DB index, memoized `estimateTokens`, zero-subprocess `whichBinary`, lazy `SW_EXE`, single-pass AST validator, idle orb throttle) · **Critical CAD/UE5/Voice fixes** (UE5 `Rotator`/`Color` kwargs + safe `new_level`, SolidWorks `PYTHONUTF8=1`, `shell_mm` 1000× unit fix, `AddToDB` `try/finally`, `list_open_docs`, NX all-pairs clearance & backup-safe `SaveAs`, macOS/Linux voice venv `id`, `faster-whisper` request IDs, Windows subdir `grep`, absolute `glob`, `stopCrossOsOrb` import, Safety Gate bound-app check, `browser_cdp` diagnostics).
 
 > **Distribution & Privacy:** Prebuilt, minified archives with published `SHA256SUMS.txt` (source repo is private). API keys stay strictly local (**Windows DPAPI** / POSIX `0600`). Zero telemetry.
 
