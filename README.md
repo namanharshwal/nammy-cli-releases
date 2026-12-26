@@ -10,8 +10,8 @@ Speak or type an outcome in plain language — `nammy-cli` routes to the best li
 runs zero-latency OS and live CAD actions, drives desktop apps in the background without
 stealing your mouse, verifies its own work, and delivers. Across every OS and chip you own.
 
-[![Release](https://img.shields.io/badge/release-v2.2.0-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
-[![Version](https://img.shields.io/badge/version-2.2.0-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
+[![Release](https://img.shields.io/badge/release-v2.2.1-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.2.1-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
 [![License](https://img.shields.io/badge/license-Commercial-red.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-18%2B-339933.svg)](https://nodejs.org/)
 [![Platforms](https://img.shields.io/badge/Win%20%7C%20macOS%20%7C%20Linux%20%7C%20Pi%20%7C%20Jetson-blue.svg)](#-verified-platforms)
@@ -32,7 +32,7 @@ irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/inst
 curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
 ```
 
-> **What's New in `v2.2.0`:** **51 built-in skills** (incl. **Game Dev Master Studio** referencing `Kavex/GameDev-Resources` + free CC0 assets, **Unreal Engine 5**, **Blender**, **KiCad PCB/EDA**, **MATLAB/Simulink/Octave**, **Kali/BlackArch authorized offline AI lab**) · **40 curated MIT/Apache/CC0 repos** (`creative-eda-sim`: Unity, Godot, UE5, Blender & KiCad MCP) · **11 IDE MCP integrations** (VS Code, Cursor, Windsurf, Claude, Cline, Roo, Continue, Zed, Antigravity, OpenCode, Amazon Q + JetBrains/Neovim snippets) · **Zero dual-voice epoch guard** (`en-US-AndrewMultilingualNeural` everywhere) · **Cache-busted `nammy-cli update` + shadow-PATH detector** · **Universal anti-hang tool/MCP/hook watchdogs** · **Burst-coalesced zero-lag `/swarm` & `/army`**.
+> **What's New in `v2.2.1`:** **Single-window UE5/Unity/Godot/Blender/KiCad/MATLAB guards** (blocks duplicate `Start-Process` windows, guides headless `UnrealEditor-Cmd -ExecutePythonScript`) · **Faster routing & hedge** (`lightning-30b` #1 `fast`, `5s/2.5s` hedge, `24k/12k` reasoning caps, `120s/60s` stream caps, `/army --bg` fix) · **51 built-in skills** (incl. Game Dev / `Kavex/GameDev-Resources`, UE5, Blender, KiCad PCB, MATLAB/Octave, Kali/BlackArch offline AI lab) · **40 curated repos** · **11 IDE MCP integrations** · **Zero dual-voice guard** · **Cache-busted `nammy-cli update`**.
 
 > **Distribution & Privacy:** Prebuilt, minified archives with published `SHA256SUMS.txt` (source repo is private). API keys stay strictly local (**Windows DPAPI** / POSIX `0600`). Zero telemetry.
 
