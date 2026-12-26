@@ -10,8 +10,8 @@ Speak or type an outcome in plain language — `nammy-cli` routes to the best li
 runs zero-latency OS and live CAD actions, drives desktop apps in the background without
 stealing your mouse, verifies its own work, and delivers. Across every OS and chip you own.
 
-[![Release](https://img.shields.io/badge/release-v2.2.3-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
-[![Version](https://img.shields.io/badge/version-2.2.3-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
+[![Release](https://img.shields.io/badge/release-v2.2.4-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.2.4-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
 [![License](https://img.shields.io/badge/license-Commercial-red.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-18%2B-339933.svg)](https://nodejs.org/)
 [![Platforms](https://img.shields.io/badge/Win%20%7C%20macOS%20%7C%20Linux%20%7C%20Pi%20%7C%20Jetson-blue.svg)](#-verified-platforms)
@@ -32,7 +32,7 @@ irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/inst
 curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
 ```
 
-> **What's New in `v2.2.3`:** **Fixed Unreal Engine 4/5 discovery on custom drives & folders** (reads `HKLM\SOFTWARE\EpicGames\Unreal Engine` Registry + `LauncherInstalled.dat` + scans `C:\`–`J:\` across `UNREAL ENGINE`, `Epic Games`, `Games`, etc. in both `cad` & `apps` — plus `unreal`/`matlab`/`octave` wired in `cad` dispatch and `cmd.exe` syntax hints in Windows `bash`). *(Includes all `v2.2.2` fixes: zero Whisper hallucination-loop live steering, single-file BOM/UTF-16 `grep`, TTFT latency smoothing, healthy-over-timeout failover & verified UE 5.3+ Python API snippets.)*
+> **What's New in `v2.2.4`:** **First-class Unreal Engine 5 `cad` adapter & pre-flight API validator** (`cad { action: "status" | "validate" | "script" | "open", app: "unreal" }` — blocks hallucinated UE5 Python APIs before launch, runs `UnrealEditor-Cmd` headless, inspects the **newest** `Saved/Logs/*.log`, verifies real `.umap`/`.uasset` files on disk, and auto-pins `EditorStartupMap`) · **Killed infinite `desktop (type)` & `503 ↔ laguna-xs` loops** (only genuine `screenshot` actions trigger `vision` routing, `desktopLoopStreak` now covers `type`/`set-value`/`hotkey`/`key` at 5/10 iterations, overloaded/timed-out models report `0ms` instead of fake `1023ms` wins, 90s per-turn ban on failed models, and `provenFast` `90%+` models survive wall-clock blips ahead of `36s` fallbacks).
 
 > **Distribution & Privacy:** Prebuilt, minified archives with published `SHA256SUMS.txt` (source repo is private). API keys stay strictly local (**Windows DPAPI** / POSIX `0600`). Zero telemetry.
 
