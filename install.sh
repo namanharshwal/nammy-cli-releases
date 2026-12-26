@@ -510,12 +510,29 @@ install_voice_stack() {
           ;;
       esac
     else
+      local hint_cmd="sudo apt install -y ffmpeg alsa-utils python3-venv python3-pip"
+      case "$PM" in
+        pacman) hint_cmd="sudo pacman -Sy --noconfirm ffmpeg alsa-utils python-pip" ;;
+        dnf)    hint_cmd="sudo dnf install -y ffmpeg alsa-utils python3-pip" ;;
+        zypper) hint_cmd="sudo zypper install -y ffmpeg alsa-utils python3-pip" ;;
+        apk)    hint_cmd="sudo apk add ffmpeg alsa-utils py3-pip" ;;
+        brew)   hint_cmd="brew install python@3.12 ffmpeg" ;;
+        pkg)    hint_cmd="pkg install -y python ffmpeg" ;;
+      esac
       warn "Non-interactive sudo unavailable for system packages ($need_sys python3-venv)."
-      warn "Run once: sudo apt install -y ffmpeg alsa-utils python3-venv python3-pip"
+      warn "Run once: $hint_cmd"
     fi
   fi
 
   # 2. Install faster-whisper + edge-tts in isolated PEP-668-safe ~/.nammy-cli/voice-env
+  #    On armv6l/armv7l/musl/Termux/<1GB RAM, skip compiling faster-whisper (no prebuilt wheels) & install edge-tts cleanly.
+  local py_pkgs="faster-whisper edge-tts"
+  local py_check="import faster_whisper, edge_tts"
+  if [ "$ARCH_NAME" = "armv6l" ] || [ "$ARCH_NAME" = "armv7l" ] || [ "$GLIBC_VER" = "musl" ] || [ "$PM" = "pkg" ] || { [ "$TOTAL_MEM_MB" -gt 0 ] && [ "$TOTAL_MEM_MB" -lt 1024 ]; }; then
+    py_pkgs="edge-tts"
+    py_check="import edge_tts"
+    warn "Lightweight voice mode for ${ARCH_NAME}/${GLIBC_VER:-libc} (${TOTAL_MEM_MB} MB RAM): installing edge-tts only (set GROQ_API_KEY or OPENAI_API_KEY for Whisper STT)."
+  fi
   local vdir="$HOME/.nammy-cli/voice-env"
   local vpy="$vdir/bin/python"
   local pybin=""
@@ -528,14 +545,14 @@ install_voice_stack() {
       "$pybin" -m venv "$vdir" >/dev/null 2>&1 || warn "python3 -m venv failed — using --user --break-system-packages fallback."
     fi
     if [ -x "$vpy" ]; then
-      if ! "$vpy" -c "import faster_whisper, edge_tts" >/dev/null 2>&1; then
-        info "Installing faster-whisper + edge-tts into $vdir (~268 MB, PEP-668 safe)…"
-        "$vpy" -m pip install --upgrade --disable-pip-version-check faster-whisper edge-tts || warn "pip install in voice-env failed — run /nammy to retry."
+      if ! "$vpy" -c "$py_check" >/dev/null 2>&1; then
+        info "Installing $py_pkgs into $vdir (PEP-668 safe)…"
+        "$vpy" -m pip install --upgrade --disable-pip-version-check $py_pkgs || warn "pip install in voice-env failed — run /nammy to retry."
       fi
     else
-      "$pybin" -m pip install --user --break-system-packages --upgrade --disable-pip-version-check faster-whisper edge-tts >/dev/null 2>&1 \
-        || "$pybin" -m pip install --user --upgrade --disable-pip-version-check faster-whisper edge-tts >/dev/null 2>&1 \
-        || warn "Could not install faster-whisper/edge-tts automatically — run /nammy after installing python3-venv."
+      "$pybin" -m pip install --user --break-system-packages --upgrade --disable-pip-version-check $py_pkgs >/dev/null 2>&1 \
+        || "$pybin" -m pip install --user --upgrade --disable-pip-version-check $py_pkgs >/dev/null 2>&1 \
+        || warn "Could not install $py_pkgs automatically — run /nammy after installing python3-venv."
     fi
   else
     warn "python3 not found — /nammy voice engine requires Python 3.10+."
@@ -543,9 +560,9 @@ install_voice_stack() {
 
   # 3. Verify complete voice stack
   local st_ok=1
-  if [ -x "$vpy" ] && "$vpy" -c "import faster_whisper, edge_tts" >/dev/null 2>&1; then
+  if [ -x "$vpy" ] && "$vpy" -c "$py_check" >/dev/null 2>&1; then
     true
-  elif [ -n "$pybin" ] && "$pybin" -c "import faster_whisper, edge_tts" >/dev/null 2>&1; then
+  elif [ -n "$pybin" ] && "$pybin" -c "$py_check" >/dev/null 2>&1; then
     true
   else
     st_ok=0
@@ -553,7 +570,7 @@ install_voice_stack() {
   command -v ffmpeg >/dev/null 2>&1 || st_ok=0
   command -v ffplay >/dev/null 2>&1 || st_ok=0
   if [ "$st_ok" = "1" ]; then
-    ok "/nammy voice engine READY (faster-whisper + edge-tts en-US-AndrewMultilingualNeural + ffmpeg/ffplay)"
+    ok "/nammy voice engine READY ($py_pkgs · en-US-AndrewMultilingualNeural + ffmpeg/ffplay)"
   else
     warn "/nammy voice engine is incomplete — running /nammy or nammy-cli update will retry automatically."
   fi

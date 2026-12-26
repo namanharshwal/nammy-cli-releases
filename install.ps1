@@ -267,9 +267,14 @@
     $pyRoots = @((Join-Path $env:LOCALAPPDATA 'Programs\Python'), 'C:\', 'C:\Program Files')
     foreach ($root in $pyRoots) {
       if ($root -and (Test-Path $root)) {
+        # Prefer Python 3.12/3.11/3.10 for reliable faster-whisper/ctranslate2 & pywin32 wheels
+        foreach ($preferred in @('Python312', 'Python311', 'Python310', 'Python313', 'Python314')) {
+          $prefExe = Join-Path (Join-Path $root $preferred) 'python.exe'
+          if (Test-Path $prefExe) { $cands += $prefExe }
+        }
         Get-ChildItem -Path $root -Directory -Filter 'Python3*' -ErrorAction SilentlyContinue | Sort-Object Name -Descending | ForEach-Object {
           $exe = Join-Path $_.FullName 'python.exe'
-          if (Test-Path $exe) { $cands += $exe }
+          if ((Test-Path $exe) -and ($cands -notcontains $exe)) { $cands += $exe }
         }
       }
     }

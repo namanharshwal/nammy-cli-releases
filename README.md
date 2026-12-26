@@ -216,7 +216,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubus
 nammy-cli update
 # or inside an interactive chat:
 /update
-# Optional one-command neural voice setup (faster-whisper + edge-tts + ffmpeg)
+# Mandatory /nammy neural voice stack (auto-installed by install.sh, install.ps1 & nammy-cli update; manual re-run anytime)
 nammy voice setup
 # Hardware-aware optional setup wizard (detects GPU/VRAM/RAM/disk — strictly opt-in!)
 nammy setup --check
@@ -227,7 +227,7 @@ nammy setup --pack local-ai-video   # Isolated PyTorch CUDA/MPS/ROCm + Diffusers
 
 > **Continuous execution & clean stop:** Tasks run continuously until complete (no default iteration/token/streak self-stops; opt-in caps via `NAMMY_CAP_TOKENS=1`, `NAMMY_STOP_ON_STREAK=1`, `NAMMY_CONTINUOUS=0`). Press **`Ctrl+C` once** to immediately stop the active task, `/nammy` voice listener, speech, and floating orb (press 3× to exit).
 
-The Windows installer checks for Node.js, skips Microsoft Store Python stubs to find or install real Python 3.12 via `winget`, and installs `pywin32`, `pillow`, and `numpy` for SOLIDWORKS/CAD/Mesh automation. Run `nammy voice setup` (or `/voice setup`) on any fresh OS to install neural voice (`faster-whisper` + `edge-tts`).
+The Windows installer checks for Node.js, prefers real Python 3.12 (skipping Microsoft Store stubs & newer 3.14 when 3.12 exists), installs `pywin32`, `pillow`, and `numpy` for SOLIDWORKS/CAD/Mesh, and **automatically installs the `/nammy` neural voice stack** (`faster-whisper` + `edge-tts` `en-US-AndrewMultilingualNeural` + `ffmpeg`/`ffplay`). `install.sh` and `nammy-cli update` do the same automatically on Linux/macOS/RPi/Jetson (isolated PEP-668-safe `~/.nammy-cli/voice-env`, lightweight `edge-tts`-only mode on ARMv6/ARMv7/Alpine `musl`/Termux/`<1 GB` RAM; set `NAMMY_SKIP_VOICE=1` only for CI/Docker).
 
 Prebuilt binaries & checksums are published under [Releases](https://github.com/namanharshwal/nammy-cli-releases/releases/latest) (`nammy-cli-dist.tar.gz`, `nammy-cli-dist.zip`, `SHA256SUMS.txt`).
 
