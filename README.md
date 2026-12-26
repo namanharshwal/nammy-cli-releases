@@ -10,8 +10,8 @@ Speak or type an outcome in plain language — `nammy-cli` routes to the best li
 runs zero-latency OS and live CAD actions, drives desktop apps in the background without
 stealing your mouse, verifies its own work, and delivers. Across every OS and chip you own.
 
-[![Release](https://img.shields.io/badge/release-v2.2.5-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
-[![Version](https://img.shields.io/badge/version-2.2.5-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
+[![Release](https://img.shields.io/badge/release-v2.2.6-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.2.6-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
 [![License](https://img.shields.io/badge/license-Commercial-red.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-18%2B-339933.svg)](https://nodejs.org/)
 [![Platforms](https://img.shields.io/badge/Win%20%7C%20macOS%20%7C%20Linux%20%7C%20Pi%20%7C%20Jetson-blue.svg)](#-verified-platforms)
@@ -32,7 +32,7 @@ irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/inst
 curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
 ```
 
-> **What's New in `v2.2.5`:** **10-second live background NVIDIA model auto-refresh** (zero-lag, silent, prioritizes stale `timeout`/`overloaded` endpoints so recovered models flip back to live `● <ms>ms` automatically) · **Honest routing & strict `/model` pin lock** (fixes `(healthy (?ms))` lying labels, stops swapping off working models onto recovering ones, disables hedge/failover overrides on user-pinned models) · **Cross-app skill collision filter** (stops `blender-lighting` / `dark-money` hijacking Unreal Engine turns) · **UE5 `get_actors()` validator + Windows spaced-path `cmd.exe` hint** · **Interactive bare `/army` & `/swarm`** (shows live board while busy or prompts inline/reuses last prompt when idle instead of printing a dead usage line).
+> **What's New in `v2.2.6`:** **Stopped UE5 screenshot/metadata hallucinations & false Image-to-CAD lock** (`isImageToCadPrompt` no longer hard-blocks Unreal/3D-world/lighting/web screenshots, `read` warns loudly when pixels aren't attached so text-only models never pretend to see images, sticky UE5 history keeps `unreal-engine-5-studio` active on typed follow-ups) · **Stricter UE5 headless verification** (`set_actor_rotation(..., False)` + unsaved-edits validators, `HEADLESS NO-OP` rejection if zero `.umap`/`.uasset` files actually changed on disk, single-window reuse in `cad open`, and verified bright daylight + anti-crush `PostProcessVolume` exposure recipe).
 
 > **Distribution & Privacy:** Prebuilt, minified archives with published `SHA256SUMS.txt` (source repo is private). API keys stay strictly local (**Windows DPAPI** / POSIX `0600`). Zero telemetry.
 
