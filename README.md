@@ -10,8 +10,8 @@ Speak or type an outcome in plain language — `nammy-cli` routes to the best li
 runs zero-latency OS and live CAD actions, drives desktop apps in the background without
 stealing your mouse, verifies its own work, and delivers. Across every OS and chip you own.
 
-[![Release](https://img.shields.io/badge/release-v2.2.8-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
-[![Version](https://img.shields.io/badge/version-2.2.8-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
+[![Release](https://img.shields.io/badge/release-v2.2.9-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.2.9-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
 [![License](https://img.shields.io/badge/license-Commercial-red.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-18%2B-339933.svg)](https://nodejs.org/)
 [![Platforms](https://img.shields.io/badge/Win%20%7C%20macOS%20%7C%20Linux%20%7C%20Pi%20%7C%20Jetson-blue.svg)](#-verified-platforms)
@@ -32,7 +32,7 @@ irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/inst
 curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
 ```
 
-> **What's New in `v2.2.8`:** **Blocked hanging `cmd /k` shells** in Windows `bash` (prevents interactive shell freezes) · **Stopped `vision needed` ping-pong** (stops forcing hops onto failing vision endpoints after 2 fails in a non-CAD turn) · **Auto-suggests real `.uproject` paths** (`findUprojectsInHome()`) whenever `cad { app: "unreal" }` can't find a project near a guessed folder like `OneDrive\Unreal Projects\...`. *(Includes `v2.2.7` `12s` live auto-refresh / `batchSize: 2` / `429 rate_limited` / `/model` dead-model warning & `v2.2.6` UE5 anti-hallucination upgrades.)*
+> **What's New in `v2.2.9`:** **Hard-blocked raw `UnrealEditor.exe` / `UnrealEditor-Cmd.exe` / `*.uproject` launches in `bash` & `process`** (eliminates Windows `"cannot find D:\Users\..."` modal dialogs and 60s hangs, routing directly to `cad { app: "unreal" }`) · **`.uproject` existence validation across `cad`, `apps`, `bash`, and `process`** with shared `discoverUprojects()` hints sorted by real `.umap` count · **Absolute `.uproject` paths + `root` in `glob`** (stops models guessing `D:\Users\...` or `OneDrive\Unreal Projects\...`) · **Instant Windows `| grep`/`head`/`tail` blocker** & updated `cad`-first UE5 guards across `loop.js`, `skydive_session.js`, `apps.js`, and `SKILL.md`. *(Includes `v2.2.8` `cmd /k` blocker & vision ping-pong cap.)*
 
 > **Distribution & Privacy:** Prebuilt, minified archives with published `SHA256SUMS.txt` (source repo is private). API keys stay strictly local (**Windows DPAPI** / POSIX `0600`). Zero telemetry.
 
