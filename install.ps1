@@ -192,32 +192,110 @@
   }
 
   function Install-FromReleaseZip($Url) {
+    if ($Url -notmatch '^https://') {
+      Fail "Refusing insecure (non-HTTPS) release URL: $Url"
+    }
     Info "Downloading prebuilt release archive ($Url)..."
-    $zip = Join-Path $env:TEMP 'nammy-cli-dist.zip'
+    $tempRoot = Join-Path $env:TEMP ("nammy-cli-inst-" + $PID + "-" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds())
+    New-Item -ItemType Directory -Force -Path $tempRoot | Out-Null
+    $zip = Join-Path $tempRoot 'nammy-cli-dist.zip'
+    $sumsFile = Join-Path $tempRoot 'SHA256SUMS.txt'
+    $stageDir = "$InstallDir.stage-$PID"
+    $backupDir = "$InstallDir.bak-$PID"
     try {
-      Invoke-WebRequest -Uri $Url -OutFile $zip -UseBasicParsing
-    } catch {
-      $msg = $_.Exception.Message
-      if ($msg -match '404') {
-        Fail "Release archive not found (404) at $Url. Publish GitHub Release v2.1.0 with nammy-cli-dist.zip and SHA256SUMS.txt, then re-run."
+      try {
+        Invoke-WebRequest -Uri $Url -OutFile $zip -UseBasicParsing
+      } catch {
+        $msg = $_.Exception.Message
+        if ($msg -match '404') {
+          Fail "Release archive not found (404) at $Url. Publish the latest GitHub Release with nammy-cli-dist.zip and SHA256SUMS.txt, then re-run."
+        }
+        Fail "Failed to download release archive from $Url : $msg"
       }
-      Fail "Failed to download release archive from $Url : $msg"
+
+      # Strict SHA-256 verification BEFORE extraction (never wipe existing install first!)
+      $zipSha = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+      $archiveName = ([Uri]$Url).Segments[-1]
+      if (-not $archiveName) { $archiveName = 'nammy-cli-dist.zip' }
+      $sumsUrl = ($Url -replace '/[^/?#]+(\?.*)?$', '/SHA256SUMS.txt')
+      $expectedSha = ''
+      try {
+        Invoke-WebRequest -Uri $sumsUrl -OutFile $sumsFile -UseBasicParsing
+        foreach ($line in (Get-Content -Path $sumsFile)) {
+          if ($line -match '^([a-fA-F0-9]{64})\s+\*?(.+)$') {
+            $entryName = $Matches[2].Trim()
+            if ($entryName -eq $archiveName -or $entryName -eq 'nammy-cli-dist.zip') {
+              $expectedSha = $Matches[1].ToLowerInvariant()
+              break
+            }
+          }
+        }
+      } catch {
+        if ($Url -match '^https://github\.com/') {
+          Fail "Could not download SHA256SUMS.txt from $sumsUrl. Refusing unverified installation."
+        }
+      }
+      if (-not $expectedSha -and $Url -match '^https://github\.com/') {
+        Fail "SHA256SUMS.txt did not contain a valid checksum for $archiveName. Refusing unverified installation."
+      }
+      if ($expectedSha -and ($zipSha -ne $expectedSha)) {
+        Fail "SHA-256 mismatch for $archiveName (expected $expectedSha, got $zipSha). Installation aborted."
+      }
+      if ($expectedSha) {
+        Ok ("Verified SHA-256 (" + $zipSha.Substring(0, 12) + "...)")
+      }
+
+      # Pre-extraction Zip Slip validation
+      Add-Type -AssemblyName System.IO.Compression.FileSystem
+      $zObj = [System.IO.Compression.ZipFile]::OpenRead($zip)
+      try {
+        foreach ($entry in $zObj.Entries) {
+          $norm = $entry.FullName -replace '\\', '/'
+          if ($norm -match '^/' -or $norm -match '^[A-Za-z]:' -or (($norm -split '/') -contains '..')) {
+            Fail "Refusing archive with unsafe entry path: $($entry.FullName)"
+          }
+        }
+      } finally {
+        $zObj.Dispose()
+      }
+
+      # Extract to staging folder and verify bin\nammy before swapping into $InstallDir
+      if (Test-Path $stageDir) { Remove-Item -Recurse -Force $stageDir }
+      New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
+      Expand-Archive -LiteralPath $zip -DestinationPath $stageDir -Force
+      if (-not (Test-Path (Join-Path $stageDir 'bin\nammy')) -and (Test-Path (Join-Path $stageDir 'dist\bin\nammy'))) {
+        Get-ChildItem (Join-Path $stageDir 'dist') | Move-Item -Destination $stageDir -Force
+        Remove-Item -Force -Recurse (Join-Path $stageDir 'dist')
+      }
+      if (-not (Test-Path (Join-Path $stageDir 'bin\nammy'))) {
+        Fail "Archive extracted cleanly but bin\nammy is missing inside staged install."
+      }
+      Write-Utf8NoBom (Join-Path $stageDir '.release-sha256') "$zipSha`n"
+
+      $parentDir = Split-Path $InstallDir -Parent
+      if ($parentDir -and -not (Test-Path $parentDir)) { New-Item -ItemType Directory -Force -Path $parentDir | Out-Null }
+      $backedUp = $false
+      try {
+        if (Test-Path $backupDir) { Remove-Item -Recurse -Force $backupDir }
+        if (Test-Path $InstallDir) {
+          Move-Item -Path $InstallDir -Destination $backupDir -Force
+          $backedUp = $true
+        }
+        Move-Item -Path $stageDir -Destination $InstallDir -Force
+        if ($backedUp -and (Test-Path $backupDir)) {
+          Remove-Item -Recurse -Force $backupDir -ErrorAction SilentlyContinue
+        }
+      } catch {
+        if ($backedUp -and -not (Test-Path $InstallDir) -and (Test-Path $backupDir)) {
+          Move-Item -Path $backupDir -Destination $InstallDir -Force -ErrorAction SilentlyContinue
+        }
+        throw
+      }
+      Write-Shims
+    } finally {
+      Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $stageDir
+      Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $tempRoot
     }
-    if (Test-Path $InstallDir) { Remove-Item -Recurse -Force $InstallDir }
-    New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
-    $zipSha = ''
-    try { $zipSha = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLowerInvariant() } catch { }
-    Expand-Archive -Path $zip -DestinationPath $InstallDir -Force
-    Remove-Item -Force -ErrorAction SilentlyContinue $zip
-    if (-not (Test-Path (Join-Path $InstallDir 'bin\nammy')) -and (Test-Path (Join-Path $InstallDir 'dist\bin\nammy'))) {
-      Get-ChildItem (Join-Path $InstallDir 'dist') | Move-Item -Destination $InstallDir -Force
-      Remove-Item -Force -Recurse (Join-Path $InstallDir 'dist')
-    }
-    if (-not (Test-Path (Join-Path $InstallDir 'bin\nammy'))) {
-      Fail "Archive extracted cleanly but bin\nammy is missing inside $InstallDir."
-    }
-    if ($zipSha) { Write-Utf8NoBom (Join-Path $InstallDir '.release-sha256') "$zipSha`n" }
-    Write-Shims
   }
 
   function Install-FromGitHub {

@@ -315,28 +315,101 @@ fi
 
 install_from_release_tarball() {
   local tarball_url="$1"
+  case "$tarball_url" in
+    https://*) ;;
+    *) warn "Refusing insecure (non-HTTPS) release URL: $tarball_url"; return 1 ;;
+  esac
   local tmp_dir=""
   tmp_dir="$(mktemp -d 2>/dev/null || mktemp -d -t nammy-rel)"
+  local archive="$tmp_dir/nammy-cli-dist.tar.gz"
+  local sums_file="$tmp_dir/SHA256SUMS.txt"
+  local stage_dir="$tmp_dir/stage"
   info "Downloading prebuilt release tarball ($tarball_url)…"
-  if ! fetch_url "$tarball_url" "$tmp_dir/nammy-cli-dist.tar.gz"; then
+  if ! fetch_url "$tarball_url" "$archive"; then
     rm -rf "$tmp_dir"
     return 1
   fi
-  mkdir -p "$(dirname "$INSTALL_DIR")" "$BIN_DIR"
-  rm -rf "$INSTALL_DIR"
-  mkdir -p "$INSTALL_DIR"
-  tar -xzf "$tmp_dir/nammy-cli-dist.tar.gz" -C "$INSTALL_DIR"
-  if [ ! -f "$INSTALL_DIR/bin/nammy" ] && [ -f "$INSTALL_DIR/dist/bin/nammy" ]; then
-    mv "$INSTALL_DIR/dist/"* "$INSTALL_DIR/"
-    rmdir "$INSTALL_DIR/dist" 2>/dev/null || true
-  fi
+
+  # Strict SHA-256 verification BEFORE extraction (never wipe existing install first!)
+  local actual_sha=""
   if command -v sha256sum >/dev/null 2>&1; then
-    sha256sum "$tmp_dir/nammy-cli-dist.tar.gz" | awk '{print $1}' > "$INSTALL_DIR/.release-sha256" || true
+    actual_sha="$(sha256sum "$archive" | awk '{print tolower($1)}')"
   elif command -v shasum >/dev/null 2>&1; then
-    shasum -a 256 "$tmp_dir/nammy-cli-dist.tar.gz" | awk '{print $1}' > "$INSTALL_DIR/.release-sha256" || true
+    actual_sha="$(shasum -a 256 "$archive" | awk '{print tolower($1)}')"
   fi
+  local sums_url=""
+  sums_url="$(printf '%s' "$tarball_url" | sed -E 's|/[^/?#]+(\?.*)?$|/SHA256SUMS.txt|')"
+  local archive_name=""
+  archive_name="$(basename "${tarball_url%%\?*}")"
+  local expected_sha=""
+  if fetch_url "$sums_url" "$sums_file" 2>/dev/null; then
+    expected_sha="$(awk -v a="$archive_name" '$2 == a || $2 == "*"a || $2 == "nammy-cli-dist.tar.gz" || $2 == "*nammy-cli-dist.tar.gz" {print tolower($1); exit}' "$sums_file")"
+  fi
+  case "$tarball_url" in
+    https://github.com/*)
+      if [ -z "$expected_sha" ] || [ -z "$actual_sha" ]; then
+        rm -rf "$tmp_dir"
+        warn "Missing SHA256SUMS.txt checksum or sha256 utility — refusing unverified installation."
+        return 1
+      fi
+      ;;
+  esac
+  if [ -n "$expected_sha" ] && [ -n "$actual_sha" ]; then
+    if [ "$actual_sha" != "$expected_sha" ]; then
+      rm -rf "$tmp_dir"
+      warn "SHA-256 mismatch for $archive_name (expected $expected_sha, got $actual_sha). Aborting."
+      return 1
+    fi
+    ok "Verified SHA-256 (${actual_sha:0:12}…)"
+  fi
+
+  # Pre-extraction path-traversal check
+  if tar -tzf "$archive" | grep -qE '(^/|(^|/)\.\.(/|$))'; then
+    rm -rf "$tmp_dir"
+    warn "Refusing archive containing unsafe path traversal entry."
+    return 1
+  fi
+
+  mkdir -p "$stage_dir"
+  if ! tar -xzf "$archive" -C "$stage_dir"; then
+    rm -rf "$tmp_dir"
+    return 1
+  fi
+  if [ ! -f "$stage_dir/bin/nammy" ] && [ -f "$stage_dir/dist/bin/nammy" ]; then
+    mv "$stage_dir/dist/"* "$stage_dir/"
+    rmdir "$stage_dir/dist" 2>/dev/null || true
+  fi
+  if [ ! -f "$stage_dir/bin/nammy" ]; then
+    rm -rf "$tmp_dir"
+    warn "Archive extracted cleanly but bin/nammy is missing."
+    return 1
+  fi
+  if [ -n "$actual_sha" ]; then
+    printf '%s\n' "$actual_sha" > "$stage_dir/.release-sha256" || true
+  fi
+  chmod +x "$stage_dir/bin/nammy"
+
+  # Safe backup + swap into INSTALL_DIR (preserves existing install on failure)
+  mkdir -p "$(dirname "$INSTALL_DIR")" "$BIN_DIR"
+  local backup_dir="${INSTALL_DIR}.bak.$$"
+  local backed_up=0
+  rm -rf "$backup_dir"
+  if [ -e "$INSTALL_DIR" ]; then
+    mv "$INSTALL_DIR" "$backup_dir" && backed_up=1
+  fi
+  if ! mv "$stage_dir" "$INSTALL_DIR" 2>/dev/null; then
+    mkdir -p "$INSTALL_DIR"
+    if ! cp -R "$stage_dir/." "$INSTALL_DIR/"; then
+      if [ "$backed_up" = "1" ] && [ -e "$backup_dir" ]; then
+        rm -rf "$INSTALL_DIR"
+        mv "$backup_dir" "$INSTALL_DIR" || true
+      fi
+      rm -rf "$tmp_dir"
+      return 1
+    fi
+  fi
+  [ "$backed_up" = "1" ] && rm -rf "$backup_dir"
   rm -rf "$tmp_dir"
-  chmod +x "$INSTALL_DIR/bin/nammy"
   ln -sf "$INSTALL_DIR/bin/nammy" "$BIN_DIR/nammy"
   ln -sf "$INSTALL_DIR/bin/nammy" "$BIN_DIR/nammy-cli"
   hash -r 2>/dev/null || true
