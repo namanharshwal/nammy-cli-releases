@@ -403,7 +403,8 @@ elif [ "$NPM_PUBLISHED" = "1" ]; then
   mkdir -p "$HOME/.local"
   npm install -g --prefix "$HOME/.local" nammy-cli --no-fund --no-audit || install_from_github
 else
-  fail "No release tarball URL or RELEASES_REPO configured."
+  info "Installing directly from GitHub ($REPO_URL)…"
+  install_from_github
 fi
 
 ensure_path_entry
@@ -417,7 +418,7 @@ else
 fi
 
 echo ""
-echo "  ${GREEN}Installation complete!${NC}"
+printf "  ${GREEN}Installation complete!${NC}\n"
 if [ "$TOTAL_MEM_MB" -gt 0 ] && [ "$TOTAL_MEM_MB" -le 1280 ]; then
   HEAP_MB=384
   [ "$TOTAL_MEM_MB" -le 640 ] && HEAP_MB=256
@@ -445,21 +446,118 @@ elif [ "$IS_RPI" = "1" ]; then
   echo "  Raspberry Pi tip: NVIDIA Build cloud uses almost zero RAM/CPU — great on Pi Zero/1/2/3/4/5."
   echo "    Check throttling & voltage anytime with: nammy doctor"
 fi
-# Optional /nammy voice stack check (non-blocking, safe for unattended curl | bash)
-VOICE_MISSING=""
-if command -v python3 >/dev/null 2>&1; then
-  if [ ! -x "$HOME/.nammy-cli/voice-env/bin/python" ] && ! python3 -c "import faster_whisper" >/dev/null 2>&1; then
-    VOICE_MISSING="faster-whisper edge-tts"
+# Mandatory /nammy hands-free voice engine setup (set NAMMY_SKIP_VOICE=1 to skip in CI/Docker)
+install_voice_stack() {
+  if [ "${NAMMY_SKIP_VOICE:-0}" = "1" ]; then
+    return 0
   fi
-fi
-command -v ffmpeg >/dev/null 2>&1 || VOICE_MISSING="$VOICE_MISSING ffmpeg"
-if [ "$(uname -s)" = "Linux" ] && ! command -v arecord >/dev/null 2>&1; then
-  VOICE_MISSING="$VOICE_MISSING alsa-utils"
-fi
-if [ -n "$VOICE_MISSING" ]; then
   echo ""
-  echo "  Optional /nammy hands-free voice tools missing:$VOICE_MISSING"
-  echo "    • Run /nammy inside nammy-cli (guided one-click install into ~/.nammy-cli/voice-env)"
-  echo "    • Or run: nammy setup --pack voice-handsfree"
-fi
+  info "Setting up /nammy voice engine (faster-whisper + edge-tts + ffmpeg/ffplay)…"
+
+  # 1. Ensure system Python + venv + ffmpeg (incl. ffplay) + alsa-utils (Linux)
+  local need_sys=""
+  command -v python3 >/dev/null 2>&1 || need_sys="$need_sys python3"
+  command -v ffmpeg >/dev/null 2>&1 || need_sys="$need_sys ffmpeg"
+  command -v ffplay >/dev/null 2>&1 || { case " $need_sys " in *" ffmpeg "*) ;; *) need_sys="$need_sys ffmpeg" ;; esac; }
+  if [ "$OS_NAME" = "Linux" ]; then
+    command -v arecord >/dev/null 2>&1 || need_sys="$need_sys alsa-utils"
+  fi
+
+  local need_venv=0
+  if command -v python3 >/dev/null 2>&1; then
+    python3 -c "import venv, ensurepip" >/dev/null 2>&1 || need_venv=1
+  fi
+
+  local can_sudo=0
+  if [ -z "$SUDO" ]; then
+    can_sudo=1
+  elif $SUDO -n true >/dev/null 2>&1; then
+    can_sudo=1
+  elif [ -t 0 ]; then
+    can_sudo=1
+  fi
+
+  if [ -n "$need_sys" ] || [ "$need_venv" = "1" ]; then
+    if [ "$can_sudo" = "1" ] || [ "$PM" = "brew" ] || [ "$PM" = "pkg" ]; then
+      case "$PM" in
+        apt-get)
+          local apt_pkgs=""
+          for p in $need_sys; do apt_pkgs="$apt_pkgs $p"; done
+          if [ "$need_venv" = "1" ]; then apt_pkgs="$apt_pkgs python3-venv python3-pip"; fi
+          if [ -n "$apt_pkgs" ]; then
+            info "Installing required audio/voice system packages:$apt_pkgs"
+            $SUDO apt-get update -qq && $SUDO apt-get install -y $apt_pkgs || warn "Some apt packages failed — voice may be incomplete."
+          fi
+          ;;
+        dnf)
+          $SUDO dnf install -y $need_sys python3-pip || warn "Some dnf packages failed."
+          ;;
+        pacman)
+          $SUDO pacman -Sy --noconfirm $need_sys python-pip || warn "Some pacman packages failed."
+          ;;
+        zypper)
+          $SUDO zypper install -y $need_sys python3-pip || warn "Some zypper packages failed."
+          ;;
+        apk)
+          $SUDO apk add --no-cache $need_sys py3-pip || warn "Some apk packages failed."
+          ;;
+        brew)
+          command -v python3 >/dev/null 2>&1 || brew install python@3.12 || true
+          command -v ffmpeg >/dev/null 2>&1 || brew install ffmpeg || true
+          ;;
+        pkg)
+          pkg install -y python ffmpeg || true
+          ;;
+      esac
+    else
+      warn "Non-interactive sudo unavailable for system packages ($need_sys python3-venv)."
+      warn "Run once: sudo apt install -y ffmpeg alsa-utils python3-venv python3-pip"
+    fi
+  fi
+
+  # 2. Install faster-whisper + edge-tts in isolated PEP-668-safe ~/.nammy-cli/voice-env
+  local vdir="$HOME/.nammy-cli/voice-env"
+  local vpy="$vdir/bin/python"
+  local pybin=""
+  for cand in python3.12 python3.11 python3; do
+    if command -v "$cand" >/dev/null 2>&1; then pybin="$cand"; break; fi
+  done
+  if [ -n "$pybin" ]; then
+    if [ ! -x "$vpy" ]; then
+      mkdir -p "$HOME/.nammy-cli"
+      "$pybin" -m venv "$vdir" >/dev/null 2>&1 || warn "python3 -m venv failed — using --user --break-system-packages fallback."
+    fi
+    if [ -x "$vpy" ]; then
+      if ! "$vpy" -c "import faster_whisper, edge_tts" >/dev/null 2>&1; then
+        info "Installing faster-whisper + edge-tts into $vdir (~268 MB, PEP-668 safe)…"
+        "$vpy" -m pip install --upgrade --disable-pip-version-check faster-whisper edge-tts || warn "pip install in voice-env failed — run /nammy to retry."
+      fi
+    else
+      "$pybin" -m pip install --user --break-system-packages --upgrade --disable-pip-version-check faster-whisper edge-tts >/dev/null 2>&1 \
+        || "$pybin" -m pip install --user --upgrade --disable-pip-version-check faster-whisper edge-tts >/dev/null 2>&1 \
+        || warn "Could not install faster-whisper/edge-tts automatically — run /nammy after installing python3-venv."
+    fi
+  else
+    warn "python3 not found — /nammy voice engine requires Python 3.10+."
+  fi
+
+  # 3. Verify complete voice stack
+  local st_ok=1
+  if [ -x "$vpy" ] && "$vpy" -c "import faster_whisper, edge_tts" >/dev/null 2>&1; then
+    true
+  elif [ -n "$pybin" ] && "$pybin" -c "import faster_whisper, edge_tts" >/dev/null 2>&1; then
+    true
+  else
+    st_ok=0
+  fi
+  command -v ffmpeg >/dev/null 2>&1 || st_ok=0
+  command -v ffplay >/dev/null 2>&1 || st_ok=0
+  if [ "$st_ok" = "1" ]; then
+    ok "/nammy voice engine READY (faster-whisper + edge-tts en-US-AndrewMultilingualNeural + ffmpeg/ffplay)"
+  else
+    warn "/nammy voice engine is incomplete — running /nammy or nammy-cli update will retry automatically."
+  fi
+}
+
+install_voice_stack
 echo ""

@@ -302,8 +302,37 @@
         Warn "Optional CAD Python packages could not be installed on this Python version (pywin32/pillow/numpy may need Python 3.12). Core nammy-cli works normally."
       }
     }
+    if ($env:NAMMY_SKIP_VOICE -ne '1') {
+      $null = Invoke-NativeQuiet { & $RealPy -c "import faster_whisper, edge_tts" }
+      if ($script:NativeExit -ne 0) {
+        Info "Installing mandatory /nammy voice engine (faster-whisper + edge-tts, ~268 MB)..."
+        $null = Invoke-NativeQuiet { & $RealPy -m pip install --upgrade --disable-pip-version-check faster-whisper edge-tts }
+        if ($script:NativeExit -eq 0) {
+          Ok "/nammy neural voice packages installed (faster-whisper + edge-tts)"
+        } else {
+          Warn "Voice packages install incomplete (Python 3.12 recommended). Running /nammy will retry automatically."
+        }
+      } else {
+        Ok "/nammy neural voice packages ready (faster-whisper + edge-tts)"
+      }
+    }
   } else {
-    Warn "Optional: install Python 3.12 for SolidWorks/CAD/Mesh: winget install --id Python.Python.3.12 -e --source winget"
+    Warn "Optional: install Python 3.12 for SolidWorks/CAD/Mesh and /nammy voice: winget install --id Python.Python.3.12 -e --source winget"
+  }
+
+  if ($env:NAMMY_SKIP_VOICE -ne '1') {
+    $hasFfmpeg = [bool](Get-Command ffmpeg -ErrorAction SilentlyContinue)
+    $hasFfplay = [bool](Get-Command ffplay -ErrorAction SilentlyContinue)
+    if ((-not $hasFfmpeg -or -not $hasFfplay) -and (Get-Command winget -ErrorAction SilentlyContinue)) {
+      Info "Installing FFmpeg + FFprobe + FFplay via winget for /nammy voice..."
+      $null = Invoke-NativeQuiet { & winget install --id Gyan.FFmpeg -e --source winget --silent --accept-package-agreements --accept-source-agreements }
+      Update-ProcessPath
+      if ((Get-Command ffmpeg -ErrorAction SilentlyContinue) -and (Get-Command ffplay -ErrorAction SilentlyContinue)) {
+        Ok "FFmpeg + FFplay ready for /nammy neural voice"
+      } else {
+        Warn "Restart your terminal so ffmpeg/ffplay appear on PATH (needed for /nammy voice)."
+      }
+    }
   }
 
   $verOut = (Invoke-NativeQuiet { & (Join-Path $BinDir 'nammy-cli.cmd') --version } | Select-Object -Last 2)
