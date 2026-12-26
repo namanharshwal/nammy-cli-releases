@@ -10,8 +10,8 @@ Speak or type an outcome in plain language — `nammy-cli` routes to the best li
 runs zero-latency OS and live CAD actions, drives desktop apps in the background without
 stealing your mouse, verifies its own work, and delivers. Across every OS and chip you own.
 
-[![Release](https://img.shields.io/badge/release-v2.3.3-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
-[![Version](https://img.shields.io/badge/version-2.3.3-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
+[![Release](https://img.shields.io/badge/release-v2.4.0-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.4.0-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
 [![License](https://img.shields.io/badge/license-Commercial-red.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-18%2B-339933.svg)](https://nodejs.org/)
 [![Platforms](https://img.shields.io/badge/Win%20%7C%20macOS%20%7C%20Linux%20%7C%20Pi%20%7C%20Jetson-blue.svg)](#-verified-platforms)
@@ -32,7 +32,7 @@ irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/inst
 curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
 ```
 
-> **What's New in `v2.3.3`:** **Exported `mm()` & `cm()` directly in `nammy_sw_utils`** (eliminates the `mm does not exist` import mismatch!) · **Static undefined-`doc` check & inline `/ 1000.0` unit-warning fix in `script_validator.py`** · **Stops `glob **/*.SLDPRT` / `**/*.SLDASM` hijacking new SolidWorks part creation** · **Blocks `ldraw-*` / `pc-parts-*` / `sold-prices` skills** from hijacking CAD prompts on `"parts"`. *(Includes `v2.3.2` SolidWorks `NewPart()`/`NewAssembly()` fallbacks, helper-import AST checks, `<0.2s` `cad status` & 1-based `read` line offset.)*
+> **What's New in `v2.4.0`:** **Tuple-safe SolidWorks `check_interference()`** (fixes `'tuple' object is not callable` on SolidWorks 2024 + dynamic COM fallback & explicit `ok: false` on errors) · **Real AST call-signature checking** for both `nammy_sw_utils` & `nammy_nx_utils` (catches bad kwargs & missing args like `sketch_rectangle` in <0.1s with exact signatures) · **Unverified `"no interference"` claim guard** in `AgentLoop` · **Fusion 360 `/10` cm-unit check fix** & app-aware CAD signature hints. *(Includes `v2.3.3` `mm()`/`cm()` exports, undefined-`doc` check, and CAD skill/glob isolation.)*
 
 > **Distribution & Privacy:** Prebuilt, minified archives with published `SHA256SUMS.txt` (source repo is private). API keys stay strictly local (**Windows DPAPI** / POSIX `0600`). Zero telemetry.
 
