@@ -10,8 +10,8 @@ Speak or type an outcome in plain language — `nammy-cli` routes to the best li
 runs zero-latency OS and live CAD actions, drives desktop apps in the background without
 stealing your mouse, verifies its own work, and delivers. Across every OS and chip you own.
 
-[![Release](https://img.shields.io/badge/release-v2.2.7-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
-[![Version](https://img.shields.io/badge/version-2.2.7-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
+[![Release](https://img.shields.io/badge/release-v2.2.8-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.2.8-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
 [![License](https://img.shields.io/badge/license-Commercial-red.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-18%2B-339933.svg)](https://nodejs.org/)
 [![Platforms](https://img.shields.io/badge/Win%20%7C%20macOS%20%7C%20Linux%20%7C%20Pi%20%7C%20Jetson-blue.svg)](#-verified-platforms)
@@ -32,7 +32,7 @@ irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/inst
 curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
 ```
 
-> **What's New in `v2.2.7`:** **Tuned 10s NVIDIA live auto-refresh** (`12s` TTFT probe avoids false timeouts on 9–12s live models, `batchSize: 2` prevents free-tier `429` bursts, classifies HTTP `429` properly as `rate_limited` with cooldown) · **Explicit dead-model warning** when pinning a `404`/`DEGRADED`/`503` model in `/model`. *(Includes all `v2.2.6` UE5 anti-hallucination, narrowed Image-to-CAD, `HEADLESS NO-OP` mtime gate & daylight recipe upgrades.)*
+> **What's New in `v2.2.8`:** **Blocked hanging `cmd /k` shells** in Windows `bash` (prevents interactive shell freezes) · **Stopped `vision needed` ping-pong** (stops forcing hops onto failing vision endpoints after 2 fails in a non-CAD turn) · **Auto-suggests real `.uproject` paths** (`findUprojectsInHome()`) whenever `cad { app: "unreal" }` can't find a project near a guessed folder like `OneDrive\Unreal Projects\...`. *(Includes `v2.2.7` `12s` live auto-refresh / `batchSize: 2` / `429 rate_limited` / `/model` dead-model warning & `v2.2.6` UE5 anti-hallucination upgrades.)*
 
 > **Distribution & Privacy:** Prebuilt, minified archives with published `SHA256SUMS.txt` (source repo is private). API keys stay strictly local (**Windows DPAPI** / POSIX `0600`). Zero telemetry.
 
