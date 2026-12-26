@@ -445,4 +445,21 @@ elif [ "$IS_RPI" = "1" ]; then
   echo "  Raspberry Pi tip: NVIDIA Build cloud uses almost zero RAM/CPU — great on Pi Zero/1/2/3/4/5."
   echo "    Check throttling & voltage anytime with: nammy doctor"
 fi
+# Optional /nammy voice stack check (non-blocking, safe for unattended curl | bash)
+VOICE_MISSING=""
+if command -v python3 >/dev/null 2>&1; then
+  if [ ! -x "$HOME/.nammy-cli/voice-env/bin/python" ] && ! python3 -c "import faster_whisper" >/dev/null 2>&1; then
+    VOICE_MISSING="faster-whisper edge-tts"
+  fi
+fi
+command -v ffmpeg >/dev/null 2>&1 || VOICE_MISSING="$VOICE_MISSING ffmpeg"
+if [ "$(uname -s)" = "Linux" ] && ! command -v arecord >/dev/null 2>&1; then
+  VOICE_MISSING="$VOICE_MISSING alsa-utils"
+fi
+if [ -n "$VOICE_MISSING" ]; then
+  echo ""
+  echo "  Optional /nammy hands-free voice tools missing:$VOICE_MISSING"
+  echo "    • Run /nammy inside nammy-cli (guided one-click install into ~/.nammy-cli/voice-env)"
+  echo "    • Or run: nammy setup --pack voice-handsfree"
+fi
 echo ""
