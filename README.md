@@ -10,8 +10,8 @@ Speak or type an outcome in plain language — `nammy-cli` routes to the best li
 runs zero-latency OS and live CAD actions, drives desktop apps in the background without
 stealing your mouse, verifies its own work, and delivers. Across every OS and chip you own.
 
-[![Release](https://img.shields.io/badge/release-v2.5.2-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
-[![Version](https://img.shields.io/badge/version-2.5.2-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
+[![Release](https://img.shields.io/badge/release-v2.5.3-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.5.3-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
 [![License](https://img.shields.io/badge/license-Commercial-red.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-18%2B-339933.svg)](https://nodejs.org/)
 [![Platforms](https://img.shields.io/badge/Win%20%7C%20macOS%20%7C%20Linux%20%7C%20Pi%20%7C%20Jetson-blue.svg)](#-verified-platforms)
@@ -32,7 +32,7 @@ irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/inst
 curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
 ```
 
-> **What's New in `v2.5.2` (100% Cross-OS & ARM64 CI Hardening):** Fixed **`sseData()` idle-stream timer `.unref()` bug** that could drop event-loop resolution on hung SSE streams across Node 20/22/macOS/Linux/Windows · **Raised Windows DPAPI timeout (`8s → 20s`)** so slower Windows ARM64 machines never silently fall back to plaintext `auth.json` on PowerShell cold start · **Fixed `cleanroom.test.js` `No supported native package manager` matcher on Windows ARM64** · Includes all **`v2.5.1` supply-chain SHA-256-before-extract, Zip Slip, staging swap, secret scrubbing & MCP env isolation** and **`v2.5.0` security/speed/CAD fixes**.
+> **What's New in `v2.5.3` (Instant Blender/App Discovery & Zero Busy-Wait Loops):** **Detects broken Blender launcher-only installs in `<5ms`** (`blender-launcher.exe` without sibling `blender.exe`) instead of wasting 10+ minutes running stubs or scanning drives · **Indexes OneDrive Desktop shortcuts** (`OneDrive`, `OneDriveConsumer`, `OneDriveCommercial`) + versioned `Blender*` directories across all drives · **Blocks wasteful `ping -n` / `timeout /t` / `Start-Sleep` / `sleep` polling loops** (`≥10s`) in `bash.js` and adds `ping -n` to `loop.js` sleep guard · **Pins auto-switched vision models** (`_visionStickyUntilIter`) so screenshots are actually seen before switching back · **`cad.js` `runExe()` passes `PYTHONUTF8=1` & wraps `.bat`/`.cmd` safely on Node 20.12+** · **`apps.js` cuts `tasklist` polling storm 2.5×** (`200ms → 500ms`) and fails fast on broken `.lnk` stubs.
 
 > **Distribution & Privacy:** Prebuilt, minified archives with published `SHA256SUMS.txt` (source repo is private). API keys stay strictly local (**Windows DPAPI** / POSIX `0600`). Zero telemetry.
 
