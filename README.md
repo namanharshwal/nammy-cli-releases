@@ -10,8 +10,8 @@ Speak or type an outcome in plain language — `nammy-cli` routes to the best li
 runs zero-latency OS and live CAD actions, drives desktop apps in the background without
 stealing your mouse, verifies its own work, and delivers. Across every OS and chip you own.
 
-[![Release](https://img.shields.io/badge/release-v2.2.1-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
-[![Version](https://img.shields.io/badge/version-2.2.1-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
+[![Release](https://img.shields.io/badge/release-v2.2.2-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.2.2-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
 [![License](https://img.shields.io/badge/license-Commercial-red.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-18%2B-339933.svg)](https://nodejs.org/)
 [![Platforms](https://img.shields.io/badge/Win%20%7C%20macOS%20%7C%20Linux%20%7C%20Pi%20%7C%20Jetson-blue.svg)](#-verified-platforms)
@@ -32,7 +32,7 @@ irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/inst
 curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
 ```
 
-> **What's New in `v2.2.1`:** **Single-window UE5/Unity/Godot/Blender/KiCad/MATLAB guards** (blocks duplicate `Start-Process` windows, guides headless `UnrealEditor-Cmd -ExecutePythonScript`) · **Faster routing & hedge** (`lightning-30b` #1 `fast`, `5s/2.5s` hedge, `24k/12k` reasoning caps, `120s/60s` stream caps, `/army --bg` fix) · **51 built-in skills** (incl. Game Dev / `Kavex/GameDev-Resources`, UE5, Blender, KiCad PCB, MATLAB/Octave, Kali/BlackArch offline AI lab) · **40 curated repos** · **11 IDE MCP integrations** · **Zero dual-voice guard** · **Cache-busted `nammy-cli update`**.
+> **What's New in `v2.2.2`:** **Eliminated `/nammy` Whisper hallucination-loop live steering** (removed static CAD/app hotwords & `initial_prompt` defaults that looped on silence, added `compressionRatio` + n-gram/vocab-dump hallucination filters in both Python & Node) · **Fixed single-file `grep` on UTF-8 BOM & UTF-16LE Windows/UE5 logs** (eliminates silent `"No matches found."`) · **Stopped model ping-ponging & stale timeout switching** (TTFT latency smoothing instead of 72s code-gen spikes, healthy `ok` models strictly ahead of timed-out `inkling-2-small`/404 `ultra-550b`, anti-ping-pong hysteresis in `AgentLoop`, `qwen4-35b-a3b` #2 `fast` fixing CI across all OSes, HTTP `410` cached as `not_found`) · **Verified UE 5.3+ Python API skill snippets** (`/Game/...` paths, `create_material_expression`, `EditorAssetLibrary.load_asset`, `text_render`, `LevelEditorSubsystem.new_level`, `.uproject` launch hint).
 
 > **Distribution & Privacy:** Prebuilt, minified archives with published `SHA256SUMS.txt` (source repo is private). API keys stay strictly local (**Windows DPAPI** / POSIX `0600`). Zero telemetry.
 
