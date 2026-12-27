@@ -10,8 +10,8 @@ Speak or type an outcome in plain language — `nammy-cli` routes to the best li
 runs zero-latency OS and live CAD actions, drives desktop apps in the background without
 stealing your mouse, verifies its own work, and delivers. Across every OS and chip you own.
 
-[![Release](https://img.shields.io/badge/release-v2.5.3-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
-[![Version](https://img.shields.io/badge/version-2.5.3-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
+[![Release](https://img.shields.io/badge/release-v2.5.4-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.5.4-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
 [![License](https://img.shields.io/badge/license-Commercial-red.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-18%2B-339933.svg)](https://nodejs.org/)
 [![Platforms](https://img.shields.io/badge/Win%20%7C%20macOS%20%7C%20Linux%20%7C%20Pi%20%7C%20Jetson-blue.svg)](#-verified-platforms)
@@ -32,7 +32,7 @@ irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/inst
 curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
 ```
 
-> **What's New in `v2.5.3` (Instant Blender/App Discovery & Zero Busy-Wait Loops):** **Detects broken Blender launcher-only installs in `<5ms`** (`blender-launcher.exe` without sibling `blender.exe`) instead of wasting 10+ minutes running stubs or scanning drives · **Indexes OneDrive Desktop shortcuts** (`OneDrive`, `OneDriveConsumer`, `OneDriveCommercial`) + versioned `Blender*` directories across all drives · **Blocks wasteful `ping -n` / `timeout /t` / `Start-Sleep` / `sleep` polling loops** (`≥10s`) in `bash.js` and adds `ping -n` to `loop.js` sleep guard · **Pins auto-switched vision models** (`_visionStickyUntilIter`) so screenshots are actually seen before switching back · **`cad.js` `runExe()` passes `PYTHONUTF8=1` & wraps `.bat`/`.cmd` safely on Node 20.12+** · **`apps.js` cuts `tasklist` polling storm 2.5×** (`200ms → 500ms`) and fails fast on broken `.lnk` stubs.
+> **What's New in `v2.5.4` (All-Drive Fast App Discovery & Real Blender Auto-Recovery):** **All-drive Windows app indexing (`v3` cache)** reads `HKLM`/`WOW6432Node`/`HKCU` `Uninstall` keys + Explorer `User Shell Folders\Desktop` (OneDrive/custom paths) + fast depth-4 portable `.exe` scanner across all fixed drives `C:`–`Z:` · **Deep `findBlender()`** checks Uninstall registry + depth 1–3 custom folders (e.g. `D:\Blender42\Blender Foundation\Blender 4.2\blender.exe`), picks the newest version, and **auto-recovers broken `blender-launcher.exe` shortcuts and `.blend` file associations** directly into the working `blender.exe` · Fixed `skydive.test.js` `domainChanged` regex across all OS CI runners.
 
 > **Distribution & Privacy:** Prebuilt, minified archives with published `SHA256SUMS.txt` (source repo is private). API keys stay strictly local (**Windows DPAPI** / POSIX `0600`). Zero telemetry.
 
