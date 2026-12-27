@@ -10,8 +10,8 @@ Speak or type an outcome in plain language — `nammy-cli` routes to the best li
 runs zero-latency OS and live CAD actions, drives desktop apps in the background without
 stealing your mouse, verifies its own work, and delivers. Across every OS and chip you own.
 
-[![Release](https://img.shields.io/badge/release-v2.5.5-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
-[![Version](https://img.shields.io/badge/version-2.5.5-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
+[![Release](https://img.shields.io/badge/release-v2.5.6-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.5.6-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
 [![License](https://img.shields.io/badge/license-Commercial-red.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-18%2B-339933.svg)](https://nodejs.org/)
 [![Platforms](https://img.shields.io/badge/Win%20%7C%20macOS%20%7C%20Linux%20%7C%20Pi%20%7C%20Jetson-blue.svg)](#-verified-platforms)
@@ -32,7 +32,7 @@ irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/inst
 curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
 ```
 
-> **What's New in `v2.5.5` (Stops False "Missing" Reinstalls for Blender & CAD/3D Apps):** **`setup.js` now uses multi-drive `cad_registry.js` probes** (`findBlender`, `findFreeCAD`, `findKiCad`, `findOpenSCAD`) instead of PATH-only `which` — `setup (plan, id="blender")` now truthfully reports `alreadyInstalled: true` on non-PATH Windows/custom-drive installs · **`bash.js` blocks silent `winget`/`choco`/`scoop`/`brew`/`apt`/`dnf`/`pacman` reinstalls of Blender/FreeCAD/KiCad/OpenSCAD**, returning the exact installed path (`ALREADY_INSTALLED`) or redirecting to confirmed `setup` (`USE_SETUP_TOOL`) · Updated `loop.js` prompt rules to check `cad status` / `apps search` across all drives before claiming anything is missing.
+> **What's New in `v2.5.6` (Cross-OS All-Drive Scanner Fix + All `v2.5.5` CAD Guards):** Fixed **`scanAllDrivesForExes()`** to skip uninstaller/setup/launcher `.exe` files on **every OS** (Linux/macOS/Wine & Windows) · Includes all **`v2.5.5` multi-drive `setup.js` CAD probes & `bash.js` silent reinstall guards** and **`v2.5.4` all-drive app index + deep `findBlender()` + `.blend`/`.lnk` auto-recovery**.
 
 > **Distribution & Privacy:** Prebuilt, minified archives with published `SHA256SUMS.txt` (source repo is private). API keys stay strictly local (**Windows DPAPI** / POSIX `0600`). Zero telemetry.
 
