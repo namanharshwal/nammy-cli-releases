@@ -10,8 +10,8 @@ Speak or type an outcome in plain language — `nammy-cli` routes to the best li
 runs zero-latency OS and live CAD actions, drives desktop apps in the background without
 stealing your mouse, verifies its own work, and delivers. Across every OS and chip you own.
 
-[![Release](https://img.shields.io/badge/release-v2.5.4-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
-[![Version](https://img.shields.io/badge/version-2.5.4-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
+[![Release](https://img.shields.io/badge/release-v2.5.5-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.5.5-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
 [![License](https://img.shields.io/badge/license-Commercial-red.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-18%2B-339933.svg)](https://nodejs.org/)
 [![Platforms](https://img.shields.io/badge/Win%20%7C%20macOS%20%7C%20Linux%20%7C%20Pi%20%7C%20Jetson-blue.svg)](#-verified-platforms)
@@ -32,7 +32,7 @@ irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/inst
 curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
 ```
 
-> **What's New in `v2.5.4` (All-Drive Fast App Discovery & Real Blender Auto-Recovery):** **All-drive Windows app indexing (`v3` cache)** reads `HKLM`/`WOW6432Node`/`HKCU` `Uninstall` keys + Explorer `User Shell Folders\Desktop` (OneDrive/custom paths) + fast depth-4 portable `.exe` scanner across all fixed drives `C:`–`Z:` · **Deep `findBlender()`** checks Uninstall registry + depth 1–3 custom folders (e.g. `D:\Blender42\Blender Foundation\Blender 4.2\blender.exe`), picks the newest version, and **auto-recovers broken `blender-launcher.exe` shortcuts and `.blend` file associations** directly into the working `blender.exe` · Fixed `skydive.test.js` `domainChanged` regex across all OS CI runners.
+> **What's New in `v2.5.5` (Stops False "Missing" Reinstalls for Blender & CAD/3D Apps):** **`setup.js` now uses multi-drive `cad_registry.js` probes** (`findBlender`, `findFreeCAD`, `findKiCad`, `findOpenSCAD`) instead of PATH-only `which` — `setup (plan, id="blender")` now truthfully reports `alreadyInstalled: true` on non-PATH Windows/custom-drive installs · **`bash.js` blocks silent `winget`/`choco`/`scoop`/`brew`/`apt`/`dnf`/`pacman` reinstalls of Blender/FreeCAD/KiCad/OpenSCAD**, returning the exact installed path (`ALREADY_INSTALLED`) or redirecting to confirmed `setup` (`USE_SETUP_TOOL`) · Updated `loop.js` prompt rules to check `cad status` / `apps search` across all drives before claiming anything is missing.
 
 > **Distribution & Privacy:** Prebuilt, minified archives with published `SHA256SUMS.txt` (source repo is private). API keys stay strictly local (**Windows DPAPI** / POSIX `0600`). Zero telemetry.
 
