@@ -10,8 +10,8 @@ Speak or type an outcome in plain language — `nammy-cli` routes to the best li
 runs zero-latency OS and live CAD actions, drives desktop apps in the background without
 stealing your mouse, verifies its own work, and delivers. Across every OS and chip you own.
 
-[![Release](https://img.shields.io/badge/release-v2.5.7-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
-[![Version](https://img.shields.io/badge/version-2.5.7-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
+[![Release](https://img.shields.io/badge/release-v2.5.8-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.5.8-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
 [![License](https://img.shields.io/badge/license-Commercial-red.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-18%2B-339933.svg)](https://nodejs.org/)
 [![Platforms](https://img.shields.io/badge/Win%20%7C%20macOS%20%7C%20Linux%20%7C%20Pi%20%7C%20Jetson-blue.svg)](#-verified-platforms)
@@ -29,10 +29,28 @@ irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/inst
 
 **macOS / Linux / Raspberry Pi / NVIDIA Jetson:**
 ```bash
+# Full install (core + /nammy neural voice)
 curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
+
+# Tiny core-only install (~1.1 MB download / ~4 MB disk, ~3s)
+curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash -s -- --core
 ```
 
-> **What's New in `v2.5.7` (Bulletproof Windows Update & Self-Healing Installers):** Replaced destructive Windows directory rename with **retry-backed in-place atomic file overlay** (writes `package.json`, `bin/nammy`, and `.release-sha256` last — zero `MODULE_NOT_FOUND` on `bin\nammy` during updates) · Windows updater now prefers `nammy-cli-dist.zip` with fast `.NET ZipFile` extraction & `cwd` outside staging · Added self-heal check when `bin/nammy` is missing, cache-busting `?cb=` on GitHub/checksum fetches, `.cmd` shim repair guidance (`^|` escaped), stale `.bak-*` cleanup, and post-update shadow-install detection · Includes all `v2.5.6` cross-OS scanner fixes and `v2.5.5` CAD guards.
+**Storage Required** *(printed automatically with free-disk check before downloading — add `--dry-run` or `NAMMY_DRY_RUN=1` to preview)*:
+
+| Component | Download | Disk Space | Notes |
+|---|---|---|---|
+| `nammy-cli` core | `~1.1 MB` | **`~3.6 MB`** | Pure JS, zero `node_modules` |
+| Node.js 22 LTS | `~30–38 MB` | `~95–236 MB` | Only if Node 18+ missing |
+| `/nammy` voice (`faster-whisper` + `edge-tts`) | `~128 MB` | `~450 MB` | Optional (`--core` / `NAMMY_SKIP_VOICE=1` skips) |
+| `ffmpeg` + `ffplay` | `~75–90 MB` | `~200–280 MB` | Only if missing and voice enabled |
+| Whisper STT model cache | `~75–150 MB` | `~75–150 MB` | On-demand on first `/nammy` listen (not during install) |
+| Windows CAD Python deps (`pywin32`/`pillow`/`numpy`) | `~25 MB` | `~90 MB` | Windows only (`NAMMY_SKIP_CAD=1` skips) |
+| Local AI video engine (`video-env`) | — | `~5 GB` | Optional on-demand, **not** installed by default |
+
+**Uninstall anytime:** `nammy-cli uninstall` (keeps `~/.nammy-cli` chats/config) or `nammy-cli uninstall --purge`.
+
+> **What's New in `v2.5.8` (Clean Antigravity-Style Installers + Storage Plan + DSH-Parity Safety Harness):** Fixes GitHub Issues **#8, #9, #10** — upfront exact **Storage & Installation Plan + free-disk check**, quiet logged installs (`~/.nammy-cli/install.log`, `--no-cache-dir`, zero ROS pip conflicts), `--core` / `--dry-run` / `--verbose` / `nammy-cli uninstall`, **Quick Start always printed at the very end**, automatic migration off legacy `.git` checkouts, plus **DeepSeek Harness computer-use parity**: per-app explicit consent (`desktop-consent.json` / `consent-*`), `allowForegroundControl` **OFF by default** (asks once before physical mouse/keyboard use), expanded UAC/lock-screen/admin window guards, and OS limitation reporting.
 
 > **Distribution & Privacy:** Prebuilt, minified archives with published `SHA256SUMS.txt` (source repo is private). API keys stay strictly local (**Windows DPAPI** / POSIX `0600`). Zero telemetry.
 

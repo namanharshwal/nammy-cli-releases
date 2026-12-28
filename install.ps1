@@ -3,11 +3,18 @@
 #
 #   irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.ps1 | iex
 #
-# Zero E404, zero Admin required (uses existing Node 18+ or installs LTS),
-# pure ASCII / no UTF-8 BOM so Windows PowerShell 5.1 `irm ... | iex` never
-# throws "# : The term '#' is not recognized".
-# Installs into %USERPROFILE%\.local\share\nammy-cli with shims in
-# %USERPROFILE%\.local\bin (added to User PATH automatically).
+# Lightweight core-only (~1.1 MB dl / ~4 MB disk):
+#   $env:NAMMY_SKIP_VOICE='1'; irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.ps1 | iex
+#
+# Optional env flags:
+#   NAMMY_SKIP_VOICE=1   Skip /nammy voice engine (~128 MB dl / ~450 MB disk)
+#   NAMMY_SKIP_CAD=1     Skip optional pywin32/pillow/numpy CAD deps (~90 MB disk)
+#   NAMMY_DRY_RUN=1      Show exact storage breakdown without modifying disk
+#   NAMMY_VERBOSE=1      Stream full winget/pip output instead of logging
+#   NAMMY_UNINSTALL=1    Remove nammy-cli + shims (add NAMMY_PURGE=1 for all data)
+#
+# Pure ASCII / zero UTF-8 BOM / CRLF for Windows PowerShell 5.1 compatibility.
+# Safe in-place atomic file overlay (never Move-Item deletes live install).
 # ============================================================================
 & {
   $ErrorActionPreference = 'Stop'
@@ -18,11 +25,35 @@
   $ReleasesRepo      = if ($env:NAMMY_RELEASES_REPO)      { $env:NAMMY_RELEASES_REPO }      else { 'namanharshwal/nammy-cli-releases' }
   $InstallDir        = if ($env:NAMMY_INSTALL_DIR)        { $env:NAMMY_INSTALL_DIR }        else { Join-Path $HOME '.local\share\nammy-cli' }
   $BinDir            = if ($env:NAMMY_BIN_DIR)            { $env:NAMMY_BIN_DIR }            else { Join-Path $HOME '.local\bin' }
+  $DataDir           = if ($env:NAMMY_DATA_DIR)           { $env:NAMMY_DATA_DIR }           else { Join-Path $HOME '.nammy-cli' }
+  $SkipVoice         = ($env:NAMMY_SKIP_VOICE -eq '1')
+  $SkipCad           = ($env:NAMMY_SKIP_CAD -eq '1')
+  $DryRun            = ($env:NAMMY_DRY_RUN -eq '1')
+  $VerboseMode       = ($env:NAMMY_VERBOSE -eq '1')
+  $DoUninstall       = ($env:NAMMY_UNINSTALL -eq '1')
+  $DoPurge           = ($env:NAMMY_PURGE -eq '1')
+  $InstallLog        = Join-Path $DataDir 'install.log'
 
   function Info($m) { Write-Host "  [>] $m" -ForegroundColor Cyan }
   function Ok($m)   { Write-Host "  [v] $m" -ForegroundColor Green }
   function Warn($m) { Write-Host "  [!] $m" -ForegroundColor Yellow }
   function Fail($m) { Write-Host "  [x] $m" -ForegroundColor Red; throw $m }
+
+  if ($DoUninstall) {
+    Info "Uninstalling nammy-cli from user space..."
+    Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $BinDir 'nammy.cmd'), (Join-Path $BinDir 'nammy-cli.cmd'), (Join-Path $BinDir 'nammy.ps1'), (Join-Path $BinDir 'nammy-cli.ps1')
+    Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $InstallDir
+    if ($DoPurge) {
+      Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $DataDir
+      Ok "Removed nammy-cli, shims, and $DataDir."
+    } else {
+      Ok "Removed nammy-cli and shims (kept $DataDir; set NAMMY_PURGE=1 to delete data)."
+    }
+    return
+  }
+
+  New-Item -ItemType Directory -Force -Path $DataDir | Out-Null
+  [System.IO.File]::WriteAllText($InstallLog, '', (New-Object System.Text.UTF8Encoding($false)))
 
   Write-Host ""
   Write-Host "  ====================================================" -ForegroundColor DarkCyan
@@ -31,7 +62,7 @@
   Write-Host "  ====================================================" -ForegroundColor DarkCyan
   Write-Host ""
 
-  Info "System: Windows $([Environment]::OSVersion.Version.ToString(3)) | $env:PROCESSOR_ARCHITECTURE"
+  Info "System : Windows $([Environment]::OSVersion.Version.ToString(3)) | $env:PROCESSOR_ARCHITECTURE"
 
   function Update-ProcessPath {
     $parts = @()
@@ -56,10 +87,42 @@
     $env:Path = ($merged -join ';')
   }
 
+  function Invoke-NativeQuiet([scriptblock]$Block) {
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    $script:NativeExit = 0
+    try {
+      $out = & $Block 2>&1
+      $script:NativeExit = $LASTEXITCODE
+      return $out
+    } catch {
+      $script:NativeExit = if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { $LASTEXITCODE } else { 1 }
+      return $null
+    } finally {
+      $ErrorActionPreference = $prevEap
+    }
+  }
+
+  function Invoke-Logged($Label, [scriptblock]$Block) {
+    if ($VerboseMode) {
+      & $Block
+      return ($LASTEXITCODE -eq 0)
+    }
+    $out = Invoke-NativeQuiet $Block
+    if ($out) {
+      $txt = ($out | Out-String)
+      [System.IO.File]::AppendAllText($InstallLog, "=== $Label ===`r`n$txt`r`n", (New-Object System.Text.UTF8Encoding($false)))
+    }
+    if ($script:NativeExit -ne 0) {
+      Warn "$Label incomplete (see $InstallLog)."
+      return $false
+    }
+    return $true
+  }
+
   function Find-NodeExe {
     $cmd = Get-Command node.exe -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($cmd -and $cmd.Source -and (Test-Path $cmd.Source)) { return $cmd.Source }
-
     $candidates = @()
     if ($env:ProgramFiles) { $candidates += (Join-Path $env:ProgramFiles 'nodejs\node.exe') }
     if (${env:ProgramFiles(x86)}) { $candidates += (Join-Path ${env:ProgramFiles(x86)} 'nodejs\node.exe') }
@@ -69,32 +132,10 @@
     }
     if ($env:NVM_SYMLINK) { $candidates += (Join-Path $env:NVM_SYMLINK 'node.exe') }
     if ($env:USERPROFILE) { $candidates += (Join-Path $env:USERPROFILE 'scoop\apps\nodejs-lts\current\node.exe') }
-    if ($env:Path) {
-      foreach ($p in ($env:Path -split ';')) {
-        $t = $p.Trim().Trim('"')
-        if ($t) { $candidates += (Join-Path $t 'node.exe') }
-      }
-    }
     foreach ($cand in $candidates) {
       if ($cand -and (Test-Path $cand)) { return $cand }
     }
     return $null
-  }
-
-  function Invoke-NativeQuiet([scriptblock]$Block) {
-    $prevEap = $ErrorActionPreference
-    $ErrorActionPreference = 'Continue'
-    $script:NativeExit = 0
-    try {
-      $out = & $Block 2>$null
-      $script:NativeExit = $LASTEXITCODE
-      return $out
-    } catch {
-      $script:NativeExit = if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { $LASTEXITCODE } else { 1 }
-      return $null
-    } finally {
-      $ErrorActionPreference = $prevEap
-    }
   }
 
   function Get-NodeMajor($exePath) {
@@ -115,34 +156,128 @@
     }
   }
 
+  function Find-RealPython {
+    $cands = @()
+    $pyRoots = @((Join-Path $env:LOCALAPPDATA 'Programs\Python'), 'C:\', 'C:\Program Files')
+    foreach ($root in $pyRoots) {
+      if ($root -and (Test-Path $root)) {
+        foreach ($preferred in @('Python312', 'Python311', 'Python310', 'Python313', 'Python314')) {
+          $prefExe = Join-Path (Join-Path $root $preferred) 'python.exe'
+          if (Test-Path $prefExe) { $cands += $prefExe }
+        }
+        Get-ChildItem -Path $root -Directory -Filter 'Python3*' -ErrorAction SilentlyContinue | Sort-Object Name -Descending | ForEach-Object {
+          $exe = Join-Path $_.FullName 'python.exe'
+          if ((Test-Path $exe) -and ($cands -notcontains $exe)) { $cands += $exe }
+        }
+      }
+    }
+    foreach ($cmd in @('py', 'python3', 'python')) {
+      $g = Get-Command $cmd -ErrorAction SilentlyContinue | Select-Object -First 1
+      if ($g -and $g.Source -and ($g.Source -notmatch 'WindowsApps')) { $cands += $g.Source }
+    }
+    foreach ($exe in $cands) {
+      $argsList = if ($exe -match 'py\.exe$') { @('-3', '-c', 'import sys; print(sys.executable)') } else { @('-c', 'import sys; print(sys.executable)') }
+      $real = (Invoke-NativeQuiet { & $exe @argsList } | Select-Object -Last 1)
+      if ($script:NativeExit -eq 0 -and $real -and ($real -notmatch 'WindowsApps') -and (Test-Path ([string]$real).Trim())) { return ([string]$real).Trim() }
+    }
+    return $null
+  }
+
+  # ---- PREFLIGHT STORAGE BREAKDOWN & FREE-DISK CHECK -----------------------
   Update-ProcessPath
   $script:NodeExe = Find-NodeExe
   $nodeMajor = Get-NodeMajor $script:NodeExe
+  $RealPy = Find-RealPython
+  $needNode = ($nodeMajor -lt 18)
+  $needPy = (-not $RealPy) -and ((-not $SkipCad) -or (-not $SkipVoice))
+  $needCad = $false
+  $needVoicePy = $false
+  $needFfmpeg = $false
+  if (-not $SkipCad -and $RealPy) {
+    $null = Invoke-NativeQuiet { & $RealPy -c "import win32com, PIL, numpy" }
+    if ($script:NativeExit -ne 0) { $needCad = $true }
+  } elseif (-not $SkipCad -and -not $RealPy) {
+    $needCad = $true
+  }
+  if (-not $SkipVoice) {
+    if ($RealPy) {
+      $null = Invoke-NativeQuiet { & $RealPy -c "import faster_whisper, edge_tts" }
+      if ($script:NativeExit -ne 0) { $needVoicePy = $true }
+    } else {
+      $needVoicePy = $true
+    }
+    if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue) -or -not (Get-Command ffplay -ErrorAction SilentlyContinue)) {
+      $needFfmpeg = $true
+    }
+  }
 
+  $estDlMb = 1
+  $estDiskMb = 4
+  $nodeNote = 'already installed (0 MB)'
+  if ($needNode) { $estDlMb += 30; $estDiskMb += 95; $nodeNote = '~30 MB dl / ~95 MB disk' }
+  $pyNote = if ($RealPy) { 'already installed (0 MB)' } else { 'skipped' }
+  if ($needPy) { $estDlMb += 26; $estDiskMb += 110; $pyNote = '~26 MB dl / ~110 MB disk (Python 3.12)' }
+  $cadNote = 'skipped (NAMMY_SKIP_CAD=1)'
+  if (-not $SkipCad) {
+    if ($needCad) { $estDlMb += 25; $estDiskMb += 90; $cadNote = '~25 MB dl / ~90 MB disk (pywin32/pillow/numpy)' }
+    else { $cadNote = 'already installed (0 MB)' }
+  }
+  $voiceNote = 'skipped (NAMMY_SKIP_VOICE=1)'
+  $ffNote = 'skipped (NAMMY_SKIP_VOICE=1)'
+  if (-not $SkipVoice) {
+    if ($needVoicePy) { $estDlMb += 128; $estDiskMb += 450; $voiceNote = '~128 MB dl / ~450 MB disk (faster-whisper + edge-tts)' }
+    else { $voiceNote = 'already installed (0 MB)' }
+    if ($needFfmpeg) { $estDlMb += 90; $estDiskMb += 280; $ffNote = '~90 MB dl / ~280 MB disk (FFmpeg + FFplay)' }
+    else { $ffNote = 'already installed (0 MB)' }
+  }
+
+  $freeMb = 0
+  try {
+    $drvName = ([System.IO.Path]::GetPathRoot($HOME)).TrimEnd('\').TrimEnd(':')
+    $drv = Get-PSDrive -Name $drvName -ErrorAction SilentlyContinue
+    if ($drv -and $drv.Free) { $freeMb = [int][Math]::Floor($drv.Free / 1MB) }
+  } catch { }
+
+  Write-Host ""
+  Write-Host "  Storage & Installation Plan" -ForegroundColor White
+  Write-Host "    - nammy-cli core   : ~1.1 MB dl / ~3.6 MB disk  -> $InstallDir"
+  Write-Host "    - Node.js 22 LTS   : $nodeNote"
+  Write-Host "    - Python 3.12      : $pyNote"
+  Write-Host "    - CAD Python deps  : $cadNote"
+  Write-Host "    - FFmpeg / FFplay  : $ffNote"
+  Write-Host "    - /nammy voice env : $voiceNote"
+  Write-Host "    - On-demand later  : Whisper STT model (~75-150 MB on first /nammy listen)" -ForegroundColor DarkGray
+  Write-Host "    - Optional video   : Local AI video env (~5 GB, NOT installed here)" -ForegroundColor DarkGray
+  $freeTxt = if ($freeMb -gt 0) { " (Free: $freeMb MB)" } else { '' }
+  Write-Host "    Estimated total    : ~$estDlMb MB download | ~$estDiskMb MB disk space$freeTxt" -ForegroundColor White
+  if (-not $SkipVoice -and $needVoicePy) {
+    Write-Host "    Tip for tiny ~4 MB core-only install: set `$env:NAMMY_SKIP_VOICE='1' before running." -ForegroundColor DarkGray
+  }
+  Write-Host "    Full install log   : $InstallLog (set `$env:NAMMY_VERBOSE='1' to stream live)" -ForegroundColor DarkGray
+  Write-Host ""
+
+  if ($freeMb -gt 0 -and $freeMb -lt ($estDiskMb + 50)) {
+    Fail "Insufficient disk space ($freeMb MB free, need ~$($estDiskMb + 50) MB). Free space or set NAMMY_SKIP_VOICE=1."
+  }
+  if ($DryRun) {
+    Ok "Dry run complete - no changes made."
+    return
+  }
+
+  # ---- 1. Ensure Node.js 18+ -----------------------------------------------
   if ($nodeMajor -ge 18) {
     Ensure-NodeDirOnPath $script:NodeExe
     $ver = (Invoke-NativeQuiet { & $script:NodeExe --version } | Select-Object -First 1)
-    Ok "Node.js $ver - OK ($script:NodeExe)"
+    Ok "Node.js $ver ready"
   } else {
     Warn "Node.js 18+ not found - installing Node.js LTS..."
-    $installedVia = $null
     if (Get-Command winget -ErrorAction SilentlyContinue) {
-      try {
-        & winget install --id OpenJS.NodeJS.LTS --exact --accept-source-agreements --accept-package-agreements --silent
-        if ($LASTEXITCODE -eq 0) { $installedVia = 'winget' }
-      } catch { }
-      Update-ProcessPath
-      $script:NodeExe = Find-NodeExe
-      $nodeMajor = Get-NodeMajor $script:NodeExe
+      $null = Invoke-Logged 'winget nodejs' { & winget install --id OpenJS.NodeJS.LTS --exact --accept-source-agreements --accept-package-agreements --silent }
+      Update-ProcessPath; $script:NodeExe = Find-NodeExe; $nodeMajor = Get-NodeMajor $script:NodeExe
     }
     if ($nodeMajor -lt 18 -and (Get-Command choco -ErrorAction SilentlyContinue)) {
-      try {
-        & choco install nodejs-lts -y
-        if ($LASTEXITCODE -eq 0) { $installedVia = 'choco' }
-      } catch { }
-      Update-ProcessPath
-      $script:NodeExe = Find-NodeExe
-      $nodeMajor = Get-NodeMajor $script:NodeExe
+      $null = Invoke-Logged 'choco nodejs' { & choco install nodejs-lts -y }
+      Update-ProcessPath; $script:NodeExe = Find-NodeExe; $nodeMajor = Get-NodeMajor $script:NodeExe
     }
     if ($nodeMajor -lt 18) {
       try {
@@ -150,29 +285,20 @@
         $msi = Join-Path $env:TEMP 'node-lts.msi'
         Info "Downloading official Node.js LTS MSI ($arch)..."
         Invoke-WebRequest -Uri "https://nodejs.org/dist/v22.14.0/node-v22.14.0-$arch.msi" -OutFile $msi -UseBasicParsing
-        $proc = Start-Process msiexec.exe -ArgumentList "/i `"$msi`" /qn /norestart" -Wait -PassThru
-        if ($proc.ExitCode -eq 0) { $installedVia = 'msi' }
+        Start-Process msiexec.exe -ArgumentList "/i `"$msi`" /qn /norestart" -Wait | Out-Null
       } catch { }
-      Update-ProcessPath
-      $script:NodeExe = Find-NodeExe
-      $nodeMajor = Get-NodeMajor $script:NodeExe
+      Update-ProcessPath; $script:NodeExe = Find-NodeExe; $nodeMajor = Get-NodeMajor $script:NodeExe
     }
     if ($nodeMajor -ge 18) {
       Ensure-NodeDirOnPath $script:NodeExe
       $ver = (& $script:NodeExe --version 2>$null | Select-Object -First 1)
-      Ok "Node.js $ver installed ($script:NodeExe)"
+      Ok "Node.js $ver installed"
     } else {
-      Fail "Node.js 18+ was installed but not detected yet. Open a NEW PowerShell window and re-run this exact command."
+      Fail "Node.js 18+ was installed but not detected yet. Open a NEW PowerShell window and re-run."
     }
   }
 
-  # ---- Install from npm if published, else release zip / GitHub ------------
-  $NpmPublished = $false
-  if ($env:NAMMY_FORCE_GITHUB -ne '1' -and -not $ReleaseTarballUrl -and -not $ReleasesRepo -and (Get-Command npm -ErrorAction SilentlyContinue)) {
-    $null = Invoke-NativeQuiet { & npm view nammy-cli version }
-    if ($script:NativeExit -eq 0) { $NpmPublished = $true }
-  }
-
+  # ---- 2. Download, SHA-256 verify & safe in-place atomic install ----------
   New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
 
   function Write-Utf8NoBom($path, $text) {
@@ -186,10 +312,7 @@
     $CmdShim = "@echo off`r`nset `"NAMMY_ENTRY=$Entry`"`r`nset `"NAMMY_FALLBACK_NODE=$FallbackNode`"`r`nif not exist `"%NAMMY_ENTRY%`" (`r`n  echo [nammy-cli] ERROR: Installation file missing: `"%NAMMY_ENTRY%`"`r`n  echo [nammy-cli] Repair in one command: $RepairCmd`r`n  exit /b 1`r`n)`r`nwhere node >nul 2>nul`r`nif %ERRORLEVEL% EQU 0 (`r`n  node `"%NAMMY_ENTRY%`" %*`r`n) else (`r`n  `"%NAMMY_FALLBACK_NODE%`" `"%NAMMY_ENTRY%`" %*`r`n)`r`n"
     Write-Utf8NoBom (Join-Path $BinDir 'nammy.cmd') $CmdShim
     Write-Utf8NoBom (Join-Path $BinDir 'nammy-cli.cmd') $CmdShim
-    # Remove any legacy .ps1 shims so Windows PowerShell's default Restricted
-    # ExecutionPolicy never blocks `nammy` or `nammy-cli` with PSSecurityException.
     Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $BinDir 'nammy.ps1'), (Join-Path $BinDir 'nammy-cli.ps1')
-    Ok "Created shims in $BinDir (nammy-cli and nammy ready immediately)"
   }
 
   function Copy-FileAtomicRetry($src, $dst) {
@@ -221,30 +344,18 @@
   }
 
   function Install-FromReleaseZip($Url) {
-    if ($Url -notmatch '^https://') {
-      Fail "Refusing insecure (non-HTTPS) release URL: $Url"
-    }
+    if ($Url -notmatch '^https://') { Fail "Refusing non-HTTPS release URL: $Url" }
     $cb = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
     $dlHeaders = @{ 'Cache-Control' = 'no-cache, no-store, max-age=0'; 'Pragma' = 'no-cache' }
     $dlUrl = if ($Url -match '\?') { "$Url&cb=$cb" } else { "$Url?cb=$cb" }
-    Info "Downloading prebuilt release archive ($Url)..."
+    Info "Downloading nammy-cli release (~1.1 MB)..."
     $tempRoot = Join-Path $env:TEMP ("nammy-cli-inst-" + $PID + "-" + $cb)
     New-Item -ItemType Directory -Force -Path $tempRoot | Out-Null
     $zip = Join-Path $tempRoot 'nammy-cli-dist.zip'
     $sumsFile = Join-Path $tempRoot 'SHA256SUMS.txt'
     $stageDir = Join-Path $tempRoot 'stage'
     try {
-      try {
-        Invoke-WebRequest -Uri $dlUrl -OutFile $zip -Headers $dlHeaders -UseBasicParsing
-      } catch {
-        $msg = $_.Exception.Message
-        if ($msg -match '404') {
-          Fail "Release archive not found (404) at $Url. Publish the latest GitHub Release with nammy-cli-dist.zip and SHA256SUMS.txt, then re-run."
-        }
-        Fail "Failed to download release archive from $Url : $msg"
-      }
-
-      # Strict SHA-256 verification BEFORE extraction (never wipe existing install first!)
+      Invoke-WebRequest -Uri $dlUrl -OutFile $zip -Headers $dlHeaders -UseBasicParsing
       $zipSha = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLowerInvariant()
       $archiveName = ([Uri]$Url).Segments[-1]
       if (-not $archiveName) { $archiveName = 'nammy-cli-dist.zip' }
@@ -263,21 +374,12 @@
           }
         }
       } catch {
-        if ($Url -match '^https://github\.com/') {
-          Fail "Could not download SHA256SUMS.txt from $sumsBaseUrl. Refusing unverified installation."
-        }
+        if ($Url -match '^https://github\.com/') { Fail "Could not download SHA256SUMS.txt. Refusing unverified install." }
       }
-      if (-not $expectedSha -and $Url -match '^https://github\.com/') {
-        Fail "SHA256SUMS.txt did not contain a valid checksum for $archiveName. Refusing unverified installation."
-      }
-      if ($expectedSha -and ($zipSha -ne $expectedSha)) {
-        Fail "SHA-256 mismatch for $archiveName (expected $expectedSha, got $zipSha). Installation aborted."
-      }
-      if ($expectedSha) {
-        Ok ("Verified SHA-256 (" + $zipSha.Substring(0, 12) + "...)")
-      }
+      if (-not $expectedSha -and $Url -match '^https://github\.com/') { Fail "Missing checksum for $archiveName in SHA256SUMS.txt." }
+      if ($expectedSha -and ($zipSha -ne $expectedSha)) { Fail "SHA-256 mismatch (expected $expectedSha, got $zipSha). Aborted." }
+      if ($expectedSha) { Ok ("Verified SHA-256 (" + $zipSha.Substring(0, 12) + "...)") }
 
-      # Pre-extraction Zip Slip validation + fast direct ZipFile extraction
       Add-Type -AssemblyName System.IO.Compression.FileSystem
       New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
       $fullStage = [System.IO.Path]::GetFullPath($stageDir)
@@ -310,18 +412,20 @@
         Remove-Item -Force -Recurse (Join-Path $stageDir 'dist')
       }
       if (-not (Test-Path (Join-Path $stageDir 'bin\nammy')) -or -not (Test-Path (Join-Path $stageDir 'package.json'))) {
-        Fail "Archive extracted cleanly but bin\nammy or package.json is missing inside staged install."
+        Fail "Archive missing bin\nammy or package.json."
       }
       Write-Utf8NoBom (Join-Path $stageDir '.release-sha256') "$zipSha`n"
 
-      # Safe in-place atomic file overlay (NEVER Move-Item $InstallDir away on Windows,
-      # so Defender/open handles can never leave %USERPROFILE%\.local\share\nammy-cli deleted!).
+      if (Test-Path (Join-Path $InstallDir '.git')) {
+        Warn "Migrating legacy git checkout at $InstallDir to public release build."
+      }
+
+      # Safe in-place atomic file overlay (NEVER moves live $InstallDir away!)
       New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
       $stagePrefix = ([System.IO.Path]::GetFullPath($stageDir)).TrimEnd('\') + '\'
       $allFiles = Get-ChildItem -Path $stageDir -Recurse -File -Force
       $criticalRel = @('package.json', 'bin\nammy', '.release-sha256')
       $validRel = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
-
       foreach ($f in $allFiles) {
         $rel = $f.FullName.Substring($stagePrefix.Length)
         [void]$validRel.Add($rel)
@@ -330,16 +434,11 @@
       }
       foreach ($rel in $criticalRel) {
         $s = Join-Path $stageDir $rel
-        if (Test-Path $s) {
-          Copy-FileAtomicRetry $s (Join-Path $InstallDir $rel)
-        }
+        if (Test-Path $s) { Copy-FileAtomicRetry $s (Join-Path $InstallDir $rel) }
       }
-
       if (-not (Test-Path (Join-Path $InstallDir 'bin\nammy')) -or -not (Test-Path (Join-Path $InstallDir 'package.json'))) {
-        Fail "Post-install verification failed: bin\nammy or package.json missing in $InstallDir."
+        Fail "Post-install verification failed in $InstallDir."
       }
-
-      # Clean up stale files removed in newer versions + any orphaned .bak-* folders from old installers
       $instPrefix = ([System.IO.Path]::GetFullPath($InstallDir)).TrimEnd('\') + '\'
       Get-ChildItem -Path $InstallDir -Recurse -File -Force -ErrorAction SilentlyContinue | ForEach-Object {
         $rel = $_.FullName.Substring($instPrefix.Length)
@@ -356,147 +455,84 @@
           Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $_.FullName
         }
       }
-
       Write-Shims
+      Ok "Installed nammy-cli -> $InstallDir"
     } finally {
       Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $tempRoot
     }
   }
 
-  function Install-FromGitHub {
-    New-Item -ItemType Directory -Force -Path (Split-Path $InstallDir -Parent) | Out-Null
-    if (Get-Command git -ErrorAction SilentlyContinue) {
-      if (Test-Path (Join-Path $InstallDir '.git')) {
-        Info "Updating existing install in $InstallDir..."
-        & git -C $InstallDir pull --ff-only
-      } else {
-        Info "Cloning nammy-cli into $InstallDir..."
-        if (Test-Path $InstallDir) { Remove-Item -Recurse -Force $InstallDir }
-        & git clone --depth 1 $RepoUrl $InstallDir
-      }
-    } else {
-      Fail "git not found and no public release archive available."
-    }
-    Write-Shims
-  }
-
   if ($ReleaseTarballUrl) {
     Install-FromReleaseZip $ReleaseTarballUrl
-  } elseif ($ReleasesRepo) {
-    Install-FromReleaseZip "https://github.com/$ReleasesRepo/releases/latest/download/nammy-cli-dist.zip"
-  } elseif ($NpmPublished) {
-    Info "Installing published nammy-cli from npm..."
-    & npm install -g nammy-cli --no-fund --no-audit
-    if ($LASTEXITCODE -ne 0) { Install-FromGitHub }
   } else {
-    Info "Installing directly from GitHub ($RepoUrl)..."
-    Install-FromGitHub
+    Install-FromReleaseZip "https://github.com/$ReleasesRepo/releases/latest/download/nammy-cli-dist.zip"
   }
 
-  # ---- Ensure User PATH contains $BinDir ------------------------------------
+  # Ensure User PATH contains $BinDir
   $UserPath = [Environment]::GetEnvironmentVariable('Path', 'User')
   if (-not $UserPath) { $UserPath = '' }
   if (($UserPath -split ';') -notcontains $BinDir) {
     [Environment]::SetEnvironmentVariable('Path', ($UserPath.TrimEnd(';') + ';' + $BinDir).TrimStart(';'), 'User')
-    Warn "Added $BinDir to User PATH (applies permanently to all new terminals)."
   }
   if (($env:Path -split ';') -notcontains $BinDir) {
     $env:Path = "$BinDir;$env:Path"
   }
 
-  # ---- Detect real Python 3 (skip WindowsApps Store stub) for CAD/Mesh ------
-  function Find-RealPython {
-    $cands = @()
-    $pyRoots = @((Join-Path $env:LOCALAPPDATA 'Programs\Python'), 'C:\', 'C:\Program Files')
-    foreach ($root in $pyRoots) {
-      if ($root -and (Test-Path $root)) {
-        # Prefer Python 3.12/3.11/3.10 for reliable faster-whisper/ctranslate2 & pywin32 wheels
-        foreach ($preferred in @('Python312', 'Python311', 'Python310', 'Python313', 'Python314')) {
-          $prefExe = Join-Path (Join-Path $root $preferred) 'python.exe'
-          if (Test-Path $prefExe) { $cands += $prefExe }
-        }
-        Get-ChildItem -Path $root -Directory -Filter 'Python3*' -ErrorAction SilentlyContinue | Sort-Object Name -Descending | ForEach-Object {
-          $exe = Join-Path $_.FullName 'python.exe'
-          if ((Test-Path $exe) -and ($cands -notcontains $exe)) { $cands += $exe }
-        }
-      }
-    }
-    foreach ($cmd in @('py', 'python3', 'python')) {
-      $g = Get-Command $cmd -ErrorAction SilentlyContinue | Select-Object -First 1
-      if ($g -and $g.Source -and ($g.Source -notmatch 'WindowsApps')) { $cands += $g.Source }
-    }
-    foreach ($exe in $cands) {
-      $argsList = if ($exe -match 'py\.exe$') { @('-3', '-c', 'import sys; print(sys.executable)') } else { @('-c', 'import sys; print(sys.executable)') }
-      $real = (Invoke-NativeQuiet { & $exe @argsList } | Select-Object -Last 1)
-      if ($script:NativeExit -eq 0 -and $real -and ($real -notmatch 'WindowsApps') -and (Test-Path ([string]$real).Trim())) { return ([string]$real).Trim() }
-    }
-    return $null
-  }
-
-  $RealPy = Find-RealPython
-  if (-not $RealPy -and (Get-Command winget -ErrorAction SilentlyContinue)) {
-    Warn "Real Python 3 not found (needed for SolidWorks/CAD/Mesh) - installing Python 3.12..."
-    $null = Invoke-NativeQuiet { & winget install --id Python.Python.3.12 -e --source winget --silent --accept-package-agreements --accept-source-agreements }
+  # ---- 3. Python / CAD deps / Voice engine (quiet, logged) -----------------
+  $voiceStatusLine = 'skipped (NAMMY_SKIP_VOICE=1)'
+  if (-not $RealPy -and ((-not $SkipCad) -or (-not $SkipVoice)) -and (Get-Command winget -ErrorAction SilentlyContinue)) {
+    Info "Installing Python 3.12 (quietly; log -> $InstallLog)..."
+    $null = Invoke-Logged 'winget python3.12' { & winget install --id Python.Python.3.12 -e --source winget --silent --accept-package-agreements --accept-source-agreements }
     Update-ProcessPath
     $RealPy = Find-RealPython
   }
   if ($RealPy) {
     Ok "Python 3 ready ($RealPy)"
-    $null = Invoke-NativeQuiet { & $RealPy -c "import win32com" }
-    if ($script:NativeExit -ne 0) {
-      Info "Installing pywin32, pillow, and numpy for SolidWorks/CAD/Mesh automation..."
-      $null = Invoke-NativeQuiet { & $RealPy -m pip install --quiet --disable-pip-version-check pywin32 pillow numpy }
-      if ($script:NativeExit -ne 0) {
-        Warn "Optional CAD Python packages could not be installed on this Python version (pywin32/pillow/numpy may need Python 3.12). Core nammy-cli works normally."
-      }
+    if (-not $SkipCad -and $needCad) {
+      Info "Installing CAD Python packages (pywin32, pillow, numpy; --no-cache-dir)..."
+      $null = Invoke-Logged 'pip cad deps' { & $RealPy -m pip install --no-cache-dir --no-input -q --disable-pip-version-check pywin32 pillow numpy }
     }
-    if ($env:NAMMY_SKIP_VOICE -ne '1') {
+    if (-not $SkipVoice) {
+      if ($needVoicePy) {
+        Info "Installing /nammy voice packages (faster-whisper + edge-tts; --no-cache-dir)..."
+        $okV = Invoke-Logged 'pip voice deps' { & $RealPy -m pip install --no-cache-dir --no-input -q --disable-pip-version-check --upgrade faster-whisper edge-tts }
+        if ($okV) { Ok "/nammy neural voice packages installed" }
+      }
+      if ($needFfmpeg -and (Get-Command winget -ErrorAction SilentlyContinue)) {
+        Info "Installing FFmpeg + FFplay via winget (quietly; log -> $InstallLog)..."
+        $null = Invoke-Logged 'winget ffmpeg' { & winget install --id Gyan.FFmpeg -e --source winget --silent --accept-package-agreements --accept-source-agreements }
+        Update-ProcessPath
+      }
       $null = Invoke-NativeQuiet { & $RealPy -c "import faster_whisper, edge_tts" }
-      if ($script:NativeExit -ne 0) {
-        Info "Installing mandatory /nammy voice engine (faster-whisper + edge-tts, ~268 MB)..."
-        $null = Invoke-NativeQuiet { & $RealPy -m pip install --upgrade --disable-pip-version-check faster-whisper edge-tts }
-        if ($script:NativeExit -eq 0) {
-          Ok "/nammy neural voice packages installed (faster-whisper + edge-tts)"
-        } else {
-          Warn "Voice packages install incomplete (Python 3.12 recommended). Running /nammy will retry automatically."
-        }
-      } else {
-        Ok "/nammy neural voice packages ready (faster-whisper + edge-tts)"
-      }
+      $vpOk = ($script:NativeExit -eq 0)
+      $ffOk = [bool](Get-Command ffmpeg -ErrorAction SilentlyContinue) -and [bool](Get-Command ffplay -ErrorAction SilentlyContinue)
+      if ($vpOk -and $ffOk) { $voiceStatusLine = 'READY (faster-whisper + edge-tts + ffmpeg/ffplay)' }
+      else { $voiceStatusLine = "incomplete (see $InstallLog; open new terminal or run nammy-cli update)" }
     }
-  } else {
-    Warn "Optional: install Python 3.12 for SolidWorks/CAD/Mesh and /nammy voice: winget install --id Python.Python.3.12 -e --source winget"
+  } elseif (-not $SkipVoice) {
+    $voiceStatusLine = 'needs Python 3.12 (winget install --id Python.Python.3.12 -e)'
   }
 
-  if ($env:NAMMY_SKIP_VOICE -ne '1') {
-    $hasFfmpeg = [bool](Get-Command ffmpeg -ErrorAction SilentlyContinue)
-    $hasFfplay = [bool](Get-Command ffplay -ErrorAction SilentlyContinue)
-    if ((-not $hasFfmpeg -or -not $hasFfplay) -and (Get-Command winget -ErrorAction SilentlyContinue)) {
-      Info "Installing FFmpeg + FFprobe + FFplay via winget for /nammy voice..."
-      $null = Invoke-NativeQuiet { & winget install --id Gyan.FFmpeg -e --source winget --silent --accept-package-agreements --accept-source-agreements }
-      Update-ProcessPath
-      if ((Get-Command ffmpeg -ErrorAction SilentlyContinue) -and (Get-Command ffplay -ErrorAction SilentlyContinue)) {
-        Ok "FFmpeg + FFplay ready for /nammy neural voice"
-      } else {
-        Warn "Restart your terminal so ffmpeg/ffplay appear on PATH (needed for /nammy voice)."
-      }
-    }
-  }
-
-  $verOut = (Invoke-NativeQuiet { & (Join-Path $BinDir 'nammy-cli.cmd') --version } | Select-Object -Last 2)
-  if ($verOut) {
-    Ok "nammy-cli ready right now!"
-  } else {
-    Warn "Open a NEW terminal and run: nammy-cli --version"
-  }
+  # ---- 4. Final Quick Start ALWAYS at the very end -------------------------
+  $verLine = (Invoke-NativeQuiet { & (Join-Path $BinDir 'nammy-cli.cmd') --version } | Select-String '^version ' | Select-Object -Last 1)
+  $actualCoreMb = 0
+  try { $actualCoreMb = [Math]::Round(((Get-ChildItem -Path $InstallDir -Recurse -File -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum) / 1MB, 1) } catch { }
 
   Write-Host ""
-  Write-Host "  Installation complete!" -ForegroundColor Green
+  Write-Host "  ====================================================" -ForegroundColor Green
+  Write-Host "   nammy-cli installation complete!"                   -ForegroundColor Green
+  Write-Host "  ====================================================" -ForegroundColor Green
   Write-Host ""
-  Write-Host "  Quick start (NVIDIA Build - free tier & live model catalog):"
-  Write-Host "    1. Get your free key at https://build.nvidia.com"
-  Write-Host "    2. Save it securely:   nammy-cli login nvidia"
-  Write-Host "    3. Sync live models:   nammy-cli nvidia sync"
-  Write-Host "    4. Start chatting:     nammy-cli"
+  Write-Host "  Installed : $InstallDir ($verLine)"
+  Write-Host "  Core size : ~$actualCoreMb MB (full log: $InstallLog)"
+  Write-Host "  Voice     : $voiceStatusLine"
+  Write-Host ""
+  Write-Host "  Quick Start:" -ForegroundColor White
+  Write-Host "    1. Free NVIDIA key : https://build.nvidia.com"
+  Write-Host "    2. Save key        : nammy login nvidia"
+  Write-Host "    3. Sync models     : nammy nvidia sync"
+  Write-Host "    4. Start chatting  : nammy"
+  Write-Host ""
+  Write-Host "  Update: nammy-cli update  |  Diagnostics: nammy doctor  |  Uninstall: nammy-cli uninstall" -ForegroundColor DarkGray
   Write-Host ""
 }
