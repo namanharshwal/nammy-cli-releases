@@ -10,8 +10,8 @@ Speak or type an outcome in plain language — `nammy-cli` routes to the best li
 runs zero-latency OS and live CAD actions, drives desktop apps in the background without
 stealing your mouse, verifies its own work, and delivers. Across every OS and chip you own.
 
-[![Release](https://img.shields.io/badge/release-v2.5.6-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
-[![Version](https://img.shields.io/badge/version-2.5.6-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
+[![Release](https://img.shields.io/badge/release-v2.5.7-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.5.7-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
 [![License](https://img.shields.io/badge/license-Commercial-red.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-18%2B-339933.svg)](https://nodejs.org/)
 [![Platforms](https://img.shields.io/badge/Win%20%7C%20macOS%20%7C%20Linux%20%7C%20Pi%20%7C%20Jetson-blue.svg)](#-verified-platforms)
@@ -32,7 +32,7 @@ irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/inst
 curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
 ```
 
-> **What's New in `v2.5.6` (Cross-OS All-Drive Scanner Fix + All `v2.5.5` CAD Guards):** Fixed **`scanAllDrivesForExes()`** to skip uninstaller/setup/launcher `.exe` files on **every OS** (Linux/macOS/Wine & Windows) · Includes all **`v2.5.5` multi-drive `setup.js` CAD probes & `bash.js` silent reinstall guards** and **`v2.5.4` all-drive app index + deep `findBlender()` + `.blend`/`.lnk` auto-recovery**.
+> **What's New in `v2.5.7` (Bulletproof Windows Update & Self-Healing Installers):** Replaced destructive Windows directory rename with **retry-backed in-place atomic file overlay** (writes `package.json`, `bin/nammy`, and `.release-sha256` last — zero `MODULE_NOT_FOUND` on `bin\nammy` during updates) · Windows updater now prefers `nammy-cli-dist.zip` with fast `.NET ZipFile` extraction & `cwd` outside staging · Added self-heal check when `bin/nammy` is missing, cache-busting `?cb=` on GitHub/checksum fetches, `.cmd` shim repair guidance (`^|` escaped), stale `.bak-*` cleanup, and post-update shadow-install detection · Includes all `v2.5.6` cross-OS scanner fixes and `v2.5.5` CAD guards.
 
 > **Distribution & Privacy:** Prebuilt, minified archives with published `SHA256SUMS.txt` (source repo is private). API keys stay strictly local (**Windows DPAPI** / POSIX `0600`). Zero telemetry.
 

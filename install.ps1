@@ -182,7 +182,8 @@
   function Write-Shims {
     $Entry = Join-Path $InstallDir 'bin\nammy'
     $FallbackNode = if ($script:NodeExe) { $script:NodeExe } else { 'node' }
-    $CmdShim = "@echo off`r`nwhere node >nul 2>nul`r`nif %ERRORLEVEL% EQU 0 (`r`n  node `"$Entry`" %*`r`n) else (`r`n  `"$FallbackNode`" `"$Entry`" %*`r`n)`r`n"
+    $RepairCmd = "irm https://raw.githubusercontent.com/$ReleasesRepo/main/install.ps1 ^| iex"
+    $CmdShim = "@echo off`r`nset `"NAMMY_ENTRY=$Entry`"`r`nset `"NAMMY_FALLBACK_NODE=$FallbackNode`"`r`nif not exist `"%NAMMY_ENTRY%`" (`r`n  echo [nammy-cli] ERROR: Installation file missing: `"%NAMMY_ENTRY%`"`r`n  echo [nammy-cli] Repair in one command: $RepairCmd`r`n  exit /b 1`r`n)`r`nwhere node >nul 2>nul`r`nif %ERRORLEVEL% EQU 0 (`r`n  node `"%NAMMY_ENTRY%`" %*`r`n) else (`r`n  `"%NAMMY_FALLBACK_NODE%`" `"%NAMMY_ENTRY%`" %*`r`n)`r`n"
     Write-Utf8NoBom (Join-Path $BinDir 'nammy.cmd') $CmdShim
     Write-Utf8NoBom (Join-Path $BinDir 'nammy-cli.cmd') $CmdShim
     # Remove any legacy .ps1 shims so Windows PowerShell's default Restricted
@@ -191,20 +192,50 @@
     Ok "Created shims in $BinDir (nammy-cli and nammy ready immediately)"
   }
 
+  function Copy-FileAtomicRetry($src, $dst) {
+    $dstParent = Split-Path $dst -Parent
+    if ($dstParent -and -not (Test-Path $dstParent)) {
+      New-Item -ItemType Directory -Force -Path $dstParent | Out-Null
+    }
+    $tmp = "$dst.nammy-tmp-$PID"
+    for ($attempt = 0; $attempt -lt 6; $attempt++) {
+      try {
+        [System.IO.File]::Copy($src, $tmp, $true)
+        if (Test-Path $dst) {
+          try {
+            [System.IO.File]::Replace($tmp, $dst, $null)
+          } catch {
+            [System.IO.File]::Copy($src, $dst, $true)
+            Remove-Item -Force -ErrorAction SilentlyContinue $tmp
+          }
+        } else {
+          [System.IO.File]::Move($tmp, $dst)
+        }
+        return
+      } catch {
+        Remove-Item -Force -ErrorAction SilentlyContinue $tmp
+        if ($attempt -eq 5) { throw }
+        Start-Sleep -Milliseconds (100 * ($attempt + 1))
+      }
+    }
+  }
+
   function Install-FromReleaseZip($Url) {
     if ($Url -notmatch '^https://') {
       Fail "Refusing insecure (non-HTTPS) release URL: $Url"
     }
+    $cb = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+    $dlHeaders = @{ 'Cache-Control' = 'no-cache, no-store, max-age=0'; 'Pragma' = 'no-cache' }
+    $dlUrl = if ($Url -match '\?') { "$Url&cb=$cb" } else { "$Url?cb=$cb" }
     Info "Downloading prebuilt release archive ($Url)..."
-    $tempRoot = Join-Path $env:TEMP ("nammy-cli-inst-" + $PID + "-" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds())
+    $tempRoot = Join-Path $env:TEMP ("nammy-cli-inst-" + $PID + "-" + $cb)
     New-Item -ItemType Directory -Force -Path $tempRoot | Out-Null
     $zip = Join-Path $tempRoot 'nammy-cli-dist.zip'
     $sumsFile = Join-Path $tempRoot 'SHA256SUMS.txt'
-    $stageDir = "$InstallDir.stage-$PID"
-    $backupDir = "$InstallDir.bak-$PID"
+    $stageDir = Join-Path $tempRoot 'stage'
     try {
       try {
-        Invoke-WebRequest -Uri $Url -OutFile $zip -UseBasicParsing
+        Invoke-WebRequest -Uri $dlUrl -OutFile $zip -Headers $dlHeaders -UseBasicParsing
       } catch {
         $msg = $_.Exception.Message
         if ($msg -match '404') {
@@ -217,10 +248,11 @@
       $zipSha = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLowerInvariant()
       $archiveName = ([Uri]$Url).Segments[-1]
       if (-not $archiveName) { $archiveName = 'nammy-cli-dist.zip' }
-      $sumsUrl = ($Url -replace '/[^/?#]+(\?.*)?$', '/SHA256SUMS.txt')
+      $sumsBaseUrl = ($Url -replace '/[^/?#]+(\?.*)?$', '/SHA256SUMS.txt')
+      $sumsUrl = if ($sumsBaseUrl -match '\?') { "$sumsBaseUrl&cb=$cb" } else { "$sumsBaseUrl?cb=$cb" }
       $expectedSha = ''
       try {
-        Invoke-WebRequest -Uri $sumsUrl -OutFile $sumsFile -UseBasicParsing
+        Invoke-WebRequest -Uri $sumsUrl -OutFile $sumsFile -Headers $dlHeaders -UseBasicParsing
         foreach ($line in (Get-Content -Path $sumsFile)) {
           if ($line -match '^([a-fA-F0-9]{64})\s+\*?(.+)$') {
             $entryName = $Matches[2].Trim()
@@ -232,7 +264,7 @@
         }
       } catch {
         if ($Url -match '^https://github\.com/') {
-          Fail "Could not download SHA256SUMS.txt from $sumsUrl. Refusing unverified installation."
+          Fail "Could not download SHA256SUMS.txt from $sumsBaseUrl. Refusing unverified installation."
         }
       }
       if (-not $expectedSha -and $Url -match '^https://github\.com/') {
@@ -245,8 +277,10 @@
         Ok ("Verified SHA-256 (" + $zipSha.Substring(0, 12) + "...)")
       }
 
-      # Pre-extraction Zip Slip validation
+      # Pre-extraction Zip Slip validation + fast direct ZipFile extraction
       Add-Type -AssemblyName System.IO.Compression.FileSystem
+      New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
+      $fullStage = [System.IO.Path]::GetFullPath($stageDir)
       $zObj = [System.IO.Compression.ZipFile]::OpenRead($zip)
       try {
         foreach ($entry in $zObj.Entries) {
@@ -255,45 +289,76 @@
             Fail "Refusing archive with unsafe entry path: $($entry.FullName)"
           }
         }
+        foreach ($entry in $zObj.Entries) {
+          $fp = [System.IO.Path]::GetFullPath((Join-Path $fullStage $entry.FullName))
+          if (-not $fp.StartsWith($fullStage, [System.StringComparison]::OrdinalIgnoreCase)) {
+            Fail "Refusing unsafe zip entry path: $($entry.FullName)"
+          }
+          if ([string]::IsNullOrEmpty($entry.Name)) {
+            [void][System.IO.Directory]::CreateDirectory($fp)
+          } else {
+            [void][System.IO.Directory]::CreateDirectory([System.IO.Path]::GetDirectoryName($fp))
+            [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $fp, $true)
+          }
+        }
       } finally {
         $zObj.Dispose()
       }
 
-      # Extract to staging folder and verify bin\nammy before swapping into $InstallDir
-      if (Test-Path $stageDir) { Remove-Item -Recurse -Force $stageDir }
-      New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
-      Expand-Archive -LiteralPath $zip -DestinationPath $stageDir -Force
       if (-not (Test-Path (Join-Path $stageDir 'bin\nammy')) -and (Test-Path (Join-Path $stageDir 'dist\bin\nammy'))) {
         Get-ChildItem (Join-Path $stageDir 'dist') | Move-Item -Destination $stageDir -Force
         Remove-Item -Force -Recurse (Join-Path $stageDir 'dist')
       }
-      if (-not (Test-Path (Join-Path $stageDir 'bin\nammy'))) {
-        Fail "Archive extracted cleanly but bin\nammy is missing inside staged install."
+      if (-not (Test-Path (Join-Path $stageDir 'bin\nammy')) -or -not (Test-Path (Join-Path $stageDir 'package.json'))) {
+        Fail "Archive extracted cleanly but bin\nammy or package.json is missing inside staged install."
       }
       Write-Utf8NoBom (Join-Path $stageDir '.release-sha256') "$zipSha`n"
 
-      $parentDir = Split-Path $InstallDir -Parent
-      if ($parentDir -and -not (Test-Path $parentDir)) { New-Item -ItemType Directory -Force -Path $parentDir | Out-Null }
-      $backedUp = $false
-      try {
-        if (Test-Path $backupDir) { Remove-Item -Recurse -Force $backupDir }
-        if (Test-Path $InstallDir) {
-          Move-Item -Path $InstallDir -Destination $backupDir -Force
-          $backedUp = $true
-        }
-        Move-Item -Path $stageDir -Destination $InstallDir -Force
-        if ($backedUp -and (Test-Path $backupDir)) {
-          Remove-Item -Recurse -Force $backupDir -ErrorAction SilentlyContinue
-        }
-      } catch {
-        if ($backedUp -and -not (Test-Path $InstallDir) -and (Test-Path $backupDir)) {
-          Move-Item -Path $backupDir -Destination $InstallDir -Force -ErrorAction SilentlyContinue
-        }
-        throw
+      # Safe in-place atomic file overlay (NEVER Move-Item $InstallDir away on Windows,
+      # so Defender/open handles can never leave %USERPROFILE%\.local\share\nammy-cli deleted!).
+      New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
+      $stagePrefix = ([System.IO.Path]::GetFullPath($stageDir)).TrimEnd('\') + '\'
+      $allFiles = Get-ChildItem -Path $stageDir -Recurse -File -Force
+      $criticalRel = @('package.json', 'bin\nammy', '.release-sha256')
+      $validRel = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+
+      foreach ($f in $allFiles) {
+        $rel = $f.FullName.Substring($stagePrefix.Length)
+        [void]$validRel.Add($rel)
+        if ($criticalRel -contains $rel) { continue }
+        Copy-FileAtomicRetry $f.FullName (Join-Path $InstallDir $rel)
       }
+      foreach ($rel in $criticalRel) {
+        $s = Join-Path $stageDir $rel
+        if (Test-Path $s) {
+          Copy-FileAtomicRetry $s (Join-Path $InstallDir $rel)
+        }
+      }
+
+      if (-not (Test-Path (Join-Path $InstallDir 'bin\nammy')) -or -not (Test-Path (Join-Path $InstallDir 'package.json'))) {
+        Fail "Post-install verification failed: bin\nammy or package.json missing in $InstallDir."
+      }
+
+      # Clean up stale files removed in newer versions + any orphaned .bak-* folders from old installers
+      $instPrefix = ([System.IO.Path]::GetFullPath($InstallDir)).TrimEnd('\') + '\'
+      Get-ChildItem -Path $InstallDir -Recurse -File -Force -ErrorAction SilentlyContinue | ForEach-Object {
+        $rel = $_.FullName.Substring($instPrefix.Length)
+        if ($rel -notmatch '^(\.git|node_modules)\\' -and -not $validRel.Contains($rel) -and $_.Name -notmatch '\.nammy-tmp-') {
+          Remove-Item -Force -ErrorAction SilentlyContinue $_.FullName
+        }
+      }
+      $parentDir = Split-Path $InstallDir -Parent
+      $baseName = Split-Path $InstallDir -Leaf
+      if ($parentDir -and (Test-Path $parentDir)) {
+        Get-ChildItem -Path $parentDir -Directory -Force -ErrorAction SilentlyContinue | Where-Object {
+          $_.Name -like "$baseName.bak-*" -or $_.Name -like "$baseName.stage-*" -or $_.Name -like '.nammy-cli-update-*'
+        } | ForEach-Object {
+          Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $_.FullName
+        }
+      }
+
       Write-Shims
     } finally {
-      Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $stageDir
       Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $tempRoot
     }
   }

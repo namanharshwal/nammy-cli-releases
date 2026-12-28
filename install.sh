@@ -324,8 +324,11 @@ install_from_release_tarball() {
   local archive="$tmp_dir/nammy-cli-dist.tar.gz"
   local sums_file="$tmp_dir/SHA256SUMS.txt"
   local stage_dir="$tmp_dir/stage"
+  local cb_q="cb=$(date +%s)"
+  local dl_url="$tarball_url"
+  case "$dl_url" in *"?"*) dl_url="${dl_url}&${cb_q}" ;; *) dl_url="${dl_url}?${cb_q}" ;; esac
   info "Downloading prebuilt release tarball ($tarball_url)…"
-  if ! fetch_url "$tarball_url" "$archive"; then
+  if ! fetch_url "$dl_url" "$archive"; then
     rm -rf "$tmp_dir"
     return 1
   fi
@@ -339,10 +342,12 @@ install_from_release_tarball() {
   fi
   local sums_url=""
   sums_url="$(printf '%s' "$tarball_url" | sed -E 's|/[^/?#]+(\?.*)?$|/SHA256SUMS.txt|')"
+  local sums_dl_url="$sums_url"
+  case "$sums_dl_url" in *"?"*) sums_dl_url="${sums_dl_url}&${cb_q}" ;; *) sums_dl_url="${sums_dl_url}?${cb_q}" ;; esac
   local archive_name=""
   archive_name="$(basename "${tarball_url%%\?*}")"
   local expected_sha=""
-  if fetch_url "$sums_url" "$sums_file" 2>/dev/null; then
+  if fetch_url "$sums_dl_url" "$sums_file" 2>/dev/null; then
     expected_sha="$(awk -v a="$archive_name" '$2 == a || $2 == "*"a || $2 == "nammy-cli-dist.tar.gz" || $2 == "*nammy-cli-dist.tar.gz" {print tolower($1); exit}' "$sums_file")"
   fi
   case "$tarball_url" in
@@ -407,6 +412,15 @@ install_from_release_tarball() {
       rm -rf "$tmp_dir"
       return 1
     fi
+  fi
+  if [ ! -s "$INSTALL_DIR/bin/nammy" ] || [ ! -s "$INSTALL_DIR/package.json" ]; then
+    if [ "$backed_up" = "1" ] && [ -s "$backup_dir/bin/nammy" ]; then
+      rm -rf "$INSTALL_DIR"
+      mv "$backup_dir" "$INSTALL_DIR" || true
+    fi
+    rm -rf "$tmp_dir"
+    warn "Post-install verification failed: bin/nammy missing in $INSTALL_DIR (existing install restored)."
+    return 1
   fi
   [ "$backed_up" = "1" ] && rm -rf "$backup_dir"
   rm -rf "$tmp_dir"
