@@ -10,8 +10,8 @@ Speak or type an outcome in plain language — `nammy-cli` routes to the best li
 runs zero-latency OS and live CAD actions, drives desktop apps in the background without
 stealing your mouse, verifies its own work, and delivers. Across every OS and chip you own.
 
-[![Release](https://img.shields.io/badge/release-v2.5.8-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
-[![Version](https://img.shields.io/badge/version-2.5.8-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
+[![Release](https://img.shields.io/badge/release-v2.6.0-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.6.0-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
 [![License](https://img.shields.io/badge/license-Commercial-red.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-18%2B-339933.svg)](https://nodejs.org/)
 [![Platforms](https://img.shields.io/badge/Win%20%7C%20macOS%20%7C%20Linux%20%7C%20Pi%20%7C%20Jetson-blue.svg)](#-verified-platforms)
@@ -48,9 +48,9 @@ curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/ma
 | Windows CAD Python deps (`pywin32`/`pillow`/`numpy`) | `~25 MB` | `~90 MB` | Windows only (`NAMMY_SKIP_CAD=1` skips) |
 | Local AI video engine (`video-env`) | — | `~5 GB` | Optional on-demand, **not** installed by default |
 
-**Uninstall anytime:** `nammy-cli uninstall` (keeps `~/.nammy-cli` chats/config) or `nammy-cli uninstall --purge`.
+**Update or Uninstall anytime:** `nammy-cli update` (direct SHA-256 self-update) · `nammy-cli uninstall --dry-run` (preview) · `nammy-cli uninstall` (keeps `~/.nammy-cli` chats/config) · `nammy-cli uninstall --purge` (removes config/voice-env too).
 
-> **What's New in `v2.5.8` (Clean Antigravity-Style Installers + Storage Plan + DSH-Parity Safety Harness):** Fixes GitHub Issues **#8, #9, #10** — upfront exact **Storage & Installation Plan + free-disk check**, quiet logged installs (`~/.nammy-cli/install.log`, `--no-cache-dir`, zero ROS pip conflicts), `--core` / `--dry-run` / `--verbose` / `nammy-cli uninstall`, **Quick Start always printed at the very end**, automatic migration off legacy `.git` checkouts, plus **DeepSeek Harness computer-use parity**: per-app explicit consent (`desktop-consent.json` / `consent-*`), `allowForegroundControl` **OFF by default** (asks once before physical mouse/keyboard use), expanded UAC/lock-screen/admin window guards, and OS limitation reporting.
+> **What's New in `v2.6.0` (Single Microsoft Neural Voice, Natural Live Speech, Wayland Desktop Parity & Full `nammy-cli uninstall` + Includes All `v2.5.8`):** Eliminated **dual-voice overlap & automatic robotic SAPI/pytts fallback** with a **persistent warm `edge_tts_worker.py`** defaulting to flagship **`en-US-BrianMultilingualNeural`** (`2.0–5.9s`, 5/5 `attempts: 1`, replaces flaky Andrew 1006 drops), synchronous process-tree kill (`taskkill /T /F`), global playback mutex, jittered 3-retry recovery, sentence-chunk prefetch playback, stronger `afftdn -25dB` noise cancellation, faster `550ms` turn-taking, and natural human speech shaping · Added **cached `hasCmd` + Linux Wayland/X11 desktop parity** (`ydotool`, `wtype`, `hyprctl`, `swaymsg`, `xprop`) · Upgraded cross-OS **`nammy-cli uninstall`** (`--dry-run`, `--yes`, `--keep-config`, `--purge`, profile/User PATH cleanup, `.git`/npm guards) · Preserves all **`v2.5.7`/`v2.5.8` upgrades**: upfront storage plan + quiet installers (`--core`/`--dry-run`/`--verbose`), atomic Windows `safe-overlay` updater (`repairUserShims`), and **DSH-parity safety harness** (per-app consent + `allowForegroundControl` OFF by default).
 
 > **Distribution & Privacy:** Prebuilt, minified archives with published `SHA256SUMS.txt` (source repo is private). API keys stay strictly local (**Windows DPAPI** / POSIX `0600`). Zero telemetry.
 
@@ -412,7 +412,7 @@ nammy robotics sim-status                     # inspect Isaac Sim / MuJoCo / ROS
 | **Quality, Safety & Files** | `/verify [fix]` · `/snapshot [save\|list\|restore]` · `/rewind` · `/undo` · `/diff` · `/review` · `/doctor [--deep]` · `/init` · `/tools` · `/skills [list\|match\|status\|run]` · `/hooks` · `/mcp` · `/schedule` · `/browser` · `/artifact` |
 | **History & Session** | `nammy history list\|last\|show\|search\|rename\|tag\|fork` · `/history` (`/conversations`, `/chats`) · `/resume` · `/fork` · `/new` · `/rename` · `/search` · `/compact` · `/context` · `/usage` · `/cost` · `/dashboard` · `/hud` · `/export` · `/copy` · `/retry` · `/pin` · `/memory` |
 | **Themes, FX & Utilities** | `/theme` (56) · `/font` (21 + 14 TTF) · `/fx [mode\|tour\|on\|off]` (13) · `/loaders` (14) · `/stars` · `/calc` · `/notes` · `/bookmark` · `/focus` (`/pomodoro`) · `/timer` · `/sysmon` · `/settings` · `/config` · `/shortcuts` · `/update` |
-| **Dev, Ops & Ship** | `nammy lint [--fix]` · `nammy test [--watch]` · `nammy build [--prod]` · `nammy git` · `nammy github` · `nammy docker` · `nammy pkg` · `nammy db` · `nammy ssh` · `nammy apps` · `nammy deploy` · `nammy monitor` · `nammy ci status` · `nammy scaffold` · `nammy webhook` · `nammy task` · `nammy backup` · `nammy health` · `nammy metrics` |
+| **Dev, Ops & Ship** | `nammy-cli update` · `nammy-cli uninstall [--dry-run\|--yes\|--purge]` · `nammy lint [--fix]` · `nammy test [--watch]` · `nammy build [--prod]` · `nammy git` · `nammy github` · `nammy docker` · `nammy pkg` · `nammy db` · `nammy ssh` · `nammy apps` · `nammy deploy` · `nammy monitor` · `nammy ci status` · `nammy scaffold` · `nammy webhook` · `nammy task` · `nammy backup` · `nammy health` · `nammy metrics` |
 
 **Extend further with plugins (`nammy plugin`), MCP servers (`nammy mcp`), and native IDE integration (`nammy ide`)** — connect `nammy-cli` into any editor or connect any external tool into `nammy-cli`.
 
@@ -485,7 +485,7 @@ nammy ide config vscode --all       # prints JSON snippet with all 94 tools
 
 | Capability | Key Entrypoint / Details |
 |---|---|
-| **Unified `/nammy` voice + orb** | Open-mic default (`--wake` opt-in), hardware-tiered `faster-whisper` (`tiny`/`base`/`small` + `cpu_threads`, greedy live decoding) + `afftdn`, Microsoft Multilingual Neural TTS (`4.5s` offline fallback, `240`-char cache, cached `hasCmd`), `desktop_daemon` pre-warm, bottom-center smoky starry orb |
+| **Unified `/nammy` voice + orb** | Open-mic default (`--wake` opt-in), hardware-tiered `faster-whisper` (`tiny`/`base`/`small` + `cpu_threads`, greedy live decoding) + `afftdn -25dB` noise cancellation, **single-voice Microsoft Multilingual Neural TTS via persistent warm `edge_tts_worker.py`** (`en-US-BrianMultilingualNeural`, zero dual-voice overlap, zero automatic SAPI/pytts fallback, sentence-chunk prefetch, `550ms` turn-taking), `desktop_daemon` pre-warm, bottom-center smoky starry orb |
 | **Zero-LLM fast-intent engine** | Instant OS/disk/uptime/window/media/folder/math checks, EN/Hinglish/Hindi app open/close, and live SOLIDWORKS COM docs/planes/sketches/features/mass/bbox/export/zoom |
 | **Multimodal understanding** | Auto drag-drop path detection, `/image` (multi-image), `/video <path>` (FFmpeg keyframes + offline `faster-whisper` transcript), `/audio <path>` (90+ lang transcript), `media` `analyze`/`transcribe` |
 | **Pinned Live Crew & Multitasking** | Non-overlapping animated panel above the prompt box (aligned zero-star bot/swarm/agent/daemon/task icons), `/ops` (`/live`), `/inspect`, `/bg`, `/tasks`, `--bg` wave armies |
