@@ -14,9 +14,9 @@ stealing your mouse, verifies its own work, and delivers. Across every OS and ch
 [![Version](https://img.shields.io/badge/version-2.6.1-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
 [![License](https://img.shields.io/badge/license-Commercial-red.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-18%2B-339933.svg)](https://nodejs.org/)
-[![Platforms](https://img.shields.io/badge/Win%20%7C%20macOS%20%7C%20Linux%20%7C%20Pi%20%7C%20Jetson-blue.svg)](#-verified-platforms)
+[![Platforms](https://img.shields.io/badge/Win%20%7C%20macOS%20%7C%20Linux%20%7C%20Pi%20%7C%20Jetson-blue.svg)](#-verified-platforms--per-os-guide)
 
-[Quick Install](#-quick-install-10-seconds) · [Live Demos](#-real-live-demos--cad-cae-unreal-engine-gaming--web-ui) · [Voice & Desktop](#-unified-nammy--hands-free-voice-floating-orb--desktop-control) · [Connect a Model](#-connect-a-model) · [Commands](#-command-reference) · [IDE / MCP](#-connect-to-vs-code-cursor-windsurf-claude-cline-roo-continue-zed-antigravity-opencode-amazon-q-jetbrains--neovim) · [FAQ](#-troubleshooting--faq) · [Security](SECURITY.md)
+[Quick Install](#-quick-install-10-seconds) · [Per-OS Guide](#-verified-platforms--per-os-guide) · [Live Demos](#-real-live-demos--cad-cae-unreal-engine-gaming--web-ui) · [Voice & Desktop](#-unified-nammy--hands-free-voice-floating-orb--desktop-control) · [Connect a Model](#-connect-a-model) · [Commands](#-command-reference) · [IDE / MCP](#-connect-to-vs-code-cursor-windsurf-claude-cline-roo-continue-zed-antigravity-opencode-amazon-q-jetbrains--neovim) · [FAQ](#-troubleshooting--faq) · [Security](SECURITY.md)
 
 </div>
 
@@ -412,18 +412,32 @@ nammy robotics sim-status                     # inspect Isaac Sim / MuJoCo / ROS
 
 ## ⌨ Command Reference
 
+Every single CLI top-level command (**95 commands/aliases**) and interactive slash command (**131 commands/aliases**) shipped in `v2.6.1`:
+
+### Interactive Slash Commands (Inside `nammy` Chat)
+
 | Area | Commands |
 |---|---|
-| **Unified Voice & Desktop** | `/nammy [task] [--once\|--wake\|--mute\|--no-narrate\|--ptt\|--mic\|--voice\|--lang]` · `/nammy status\|widget\|app\|cursor\|noca\|harness\|ui-tree\|pause\|resume\|safety\|audit\|daemon` · `nammy desktop <action>` · `/voice [live\|listen\|auto\|off]` · `/speak` · `/ps` · `/top` |
-| **Agent, Live Crew & Multitasking** | `nammy "task"` · `nammy chat [--stream]` · `/ops` (`/live`) · `/inspect <id>` · `/bg [role\|bot] <task>` · `/tasks [list\|status\|input\|kill]` · `/goal` · `/boost` · `/grill-me` · `/learn` · `/swarm [--agents N --bg]` · `/army [--agents N --parallel P --bg]` · `/bots` (`/grokbot`) · `/dots` · `/agents` · `/subagent` · `/workflow` · `/teamwork` |
-| **Models, Routing & RL** | `nammy model list\|set\|use\|remove` · `nammy login nvidia` · `nammy nvidia sync\|test\|status` · `/model` · `/models` · `/router [on\|off\|status]` · `/effort` (`/levels`) · `/preset` · `/rl [status\|train\|best]` · `/arena` |
-| **Prompt Coach & Power Modes** | `/suggest [topic]` · `/enhance <draft>` · `/canvas <topic>` · `/deep-research <topic>` · `/orchestrate <topic>` · `/patent` · `/paper` · `/article` · `/doc` (`/docs`) |
-| **CAD / CAE / Robotics Sims** | `nammy cad status\|validate\|live\|script\|open\|export` · `/cad` · `/ansys` · `/abaqus` · `nammy robotics sim-status\|gen-mujoco\|gen-isaac\|launch-sim\|validate` · `/isaac` · `/mujoco` · `nammy hardware [--json]` |
-| **Media Studio & Understanding** | `/image <path...> [prompt]` · `/video <path\|task>` · `/audio <path> [prompt]` · `/media` · `/photo` · `nammy media\|video\|photo <action>` · drag/drop paths straight into chat |
-| **Quality, Safety & Files** | `/verify [fix]` · `/snapshot [save\|list\|restore]` · `/rewind` · `/undo` · `/diff` · `/review` · `/doctor [--deep]` · `/init` · `/tools` · `/skills [list\|match\|status\|run]` · `/hooks` · `/mcp` · `/schedule` · `/browser` · `/artifact` |
-| **History & Session** | `nammy history list\|last\|show\|search\|rename\|tag\|fork` · `/history` (`/conversations`, `/chats`) · `/resume` · `/fork` · `/new` · `/rename` · `/search` · `/compact` · `/context` · `/usage` · `/cost` · `/dashboard` · `/hud` · `/export` · `/copy` · `/retry` · `/pin` · `/memory` |
-| **Themes, FX & Utilities** | `/theme` (56) · `/font` (21 + 14 TTF) · `/fx [mode\|tour\|on\|off]` (13) · `/loaders` (14) · `/stars` · `/calc` · `/notes` · `/bookmark` · `/focus` (`/pomodoro`) · `/timer` · `/sysmon` · `/settings` · `/config` · `/shortcuts` · `/update` |
-| **Dev, Ops & Ship** | `nammy-cli update` · `nammy-cli uninstall [--dry-run\|--yes\|--purge]` · `nammy lint [--fix]` · `nammy test [--watch]` · `nammy build [--prod]` · `nammy git` · `nammy github` · `nammy docker` · `nammy pkg` · `nammy db` · `nammy ssh` · `nammy apps` · `nammy deploy` · `nammy monitor` · `nammy ci status` · `nammy scaffold` · `nammy webhook` · `nammy task` · `nammy backup` · `nammy health` · `nammy metrics` |
+| **Unified Voice & Desktop** | `/nammy [task] [--once\|--wake\|--mute\|--no-narrate\|--ptt\|--mic\|--voice\|--lang]` · `/nammy status\|widget\|app\|cursor\|noca\|harness\|ui-tree\|pause\|resume\|safety\|audit\|daemon` · `/desktop` · `/voice [live\|listen\|auto\|off\|setup\|status]` · `/speak` · `/ps` · `/top` |
+| **Agent, Live Crew & Multitasking** | `/ops` (`/live`) · `/inspect <id>` · `/bg [role\|bot] <task>` · `/tasks [list\|status\|input\|kill]` · `/goal` · `/boost` · `/grill-me` · `/learn` · `/swarm [--agents N --bg]` · `/army [--agents N --parallel P --bg]` · `/bots` (`/grokbot`) · `/dots` · `/agents` · `/subagent` · `/workflow` · `/teamwork` |
+| **Execution Modes, Models & Routing** | `/model` · `/models` · `/api-models` · `/login` · `/nvidia` · `/nvidia-api` · `/router [on\|off\|status]` · `/effort` (`/levels`) · `/preset` · `/rl [status\|train\|best]` · `/arena` · `/mode` · `/auto` · `/plan` · `/fast` · `/permissions` |
+| **Prompt Coach, Research & Docs** | `/suggest [topic]` · `/enhance <draft>` · `/canvas <topic>` · `/deep-research <topic>` · `/orchestrate <topic>` · `/patent` · `/paper` · `/article` · `/doc` (`/docs`) |
+| **CAD / CAE / Robotics Sims** | `/cad` · `/ansys` · `/abaqus` · `/isaac` · `/mujoco` |
+| **Media Studio & Understanding** | `/image <path...> [prompt]` · `/video <path\|task>` · `/audio <path> [prompt]` · `/media` · `/photo` |
+| **Quality, Workspace, Safety & Files** | `/verify [fix]` · `/snapshot [save\|list\|restore]` · `/rewind` · `/undo` · `/diff` · `/review` · `/doctor [--deep]` · `/setup` · `/init` · `/tools` · `/skills [list\|match\|status\|run]` · `/hooks` · `/mcp` · `/schedule` · `/browser` · `/artifact` · `/add-dir` · `/cd` (`/cwd`) · `/logs` |
+| **History, Session & Stats** | `/history` (`/conversations`, `/chats`) · `/last` · `/resume` · `/fork` · `/new` · `/rename` · `/search` · `/clear` · `/clear-history` · `/compact` · `/context` · `/usage` · `/cost` · `/stats` · `/status` · `/dashboard` · `/hud` · `/export` · `/copy` · `/retry` · `/pin` · `/pins` · `/session` · `/memory` |
+| **Themes, Fonts, FX & Utilities** | `/theme` (56) · `/font` (`/fonts`: 21 + 14 TTF) · `/fx [mode\|tour\|on\|off]` (13) · `/loaders` (14) · `/stars` · `/calc` · `/notes` · `/bookmark` · `/focus` (`/pomodoro`) · `/timer` · `/sysmon` · `/settings` (`/config`: incl. **Connect API key & base URL**, `connect`, `providers`, `remove`) · `/shortcuts` (`/keybindings`) · `/help` (`/h`) · `/version` · `/update` · `/exit` (`/quit`, `/q`) |
+
+### Top-Level CLI Commands (`nammy <cmd>` / `nammy-cli <cmd>`)
+
+| Area | Commands |
+|---|---|
+| **Chat, Auth, Models & Config** | `chat` · `login` · `auth` · `model` · `provider` · `nvidia` · `config` · `session` · `memory` · `history` · `alias` · `policy` · `quota` · `dotenv` · `secret` · `theme` · `fx` · `undo` |
+| **Voice, Desktop, Media & Engineering** | `desktop` (`skydive`, `freefall`) · `voice` · `media` (`video`, `photo`) · `cad` · `robotics` · `hardware` (`board`) · `apps` · `docs` (`doc`, `patent`, `paper`) · `orchestrate` (`research`) |
+| **Dev, Build, Testing & Maintenance** | `init` · `setup` · `doctor` · `update` · `uninstall` · `shell-integration` · `completion` · `plugin` · `mcp` · `ide` · `scaffold` · `lint` · `test` · `build` · `deploy` · `ci` · `git` · `github` · `pkg` · `docker` · `ssh` · `curl` · `server` · `web` · `webhook` · `task` · `backup` · `cache` · `health` · `metrics` · `logs` · `monitor` · `links` · `tag` · `wait` · `watch` |
+| **Databases, Brokers & Service Mesh** | `db` · `mongodb` · `cassandra` · `memcached` · `nats` · `etcd` · `consul` · `airflow` · `bigquery` |
+| **Cloud, Serverless, Registries & Storage** | `lambda` · `azureFunctions` · `gcf` · `cloudflareWorkers` · `ecr` · `gcr` · `acr` · `fastly` · `b2` · `r2` · `acme` |
+| **Chaos, AI Hub & FinOps** | `chaosMesh` · `huggingface` · `costMgmt` |
 
 **Extend further with plugins (`nammy plugin`), MCP servers (`nammy mcp`), and native IDE integration (`nammy ide`)** — connect `nammy-cli` into any editor or connect any external tool into `nammy-cli`.
 
@@ -540,28 +554,131 @@ nammy ide config vscode --all       # prints JSON snippet with all 95 tools
 
 ---
 
-## ▣ Verified Platforms
+## ▣ Verified Platforms & Per-OS Guide
 
-Every push is verified on real machines via CI — not just compiled, but the installed
-CLI is executed end-to-end on each platform:
+`nammy-cli` is pure JavaScript (zero `node_modules` / zero native Node addons) with dedicated OS installers, audio pipelines, desktop backends, and secret storage across every major OS and chip. **Node.js ≥ 18** works (20 / 22 LTS / 24 recommended).
 
-| | x64 | ARM64 |
-|---|---|---|
-| **Ubuntu** 22.04 / 24.04 / newer | ✅ | ✅ Cloud ARM · Jetson · Raspberry Pi |
-| **Raspberry Pi** (Pi 1/Zero/Zero W/CM1, 2, 3, Zero 2 W, 4/400/CM4, 5/500/CM5) | — | ✅ `arm64` · plus `armv6l`/`armv7l` via `install.sh` |
-| **NVIDIA Jetson** (Thor, Orin AGX/NX/Nano, Xavier AGX/NX, Nano/TX1/TX2/TK1) | — | ✅ JetPack 5/6/7 native · JetPack 4/TK1 via Docker |
-| **Kali Linux** (rolling) | ✅ | ✅ |
-| **BlackArch / Arch** (rolling) | ✅ | ✅ |
-| **macOS** | ✅* | ✅ Apple Silicon |
-| **Windows** | ✅ | ✅ Snapdragon / Surface |
+| Platform | x64 | ARM64 / SBC | Verification Status (`v2.6.1`) |
+|---|---|---|---|
+| **Windows** 7 / 8 / 10 / 11 | ✅ | ✅ Snapdragon / Surface | **x64 live-tested** (`41/41` cleanroom, `7/7` CDP, `5/5` Brian TTS) · ARM64 CI static* |
+| **macOS** 13+ | ✅ | ✅ Apple Silicon | Installer & code ready · hosted macOS runner retired (Intel) / manual dispatch |
+| **Ubuntu / Debian** 22.04 / 24.04+ | ✅ | ✅ Cloud ARM / SBC | Installer & code ready · last hosted green Ubuntu CI `52536698872` (`v2.6.0`) |
+| **Kali Linux** (rolling) | ✅ | ✅ | Installer & code ready · manual-dispatch distro check |
+| **BlackArch / Arch** (rolling) | ✅ | ✅ | **Issue #11 PATH fix shipped (`v2.6.1`)** · `bash -n` verified (not yet run on live BlackArch) |
+| **Fedora / openSUSE / Alpine (`musl`)** | ✅ | ✅ | `dnf`/`zypper`/`apk` auto-detected · Alpine uses light `edge-tts`-only voice |
+| **WSL** (1 & 2) | ✅ | ✅ | Linux CLI works natively (run Windows `nammy-cli` for Win32 GUI/COM CAD) |
+| **Raspberry Pi** (Zero–Pi 5 / CM) | — | ✅ `arm64` + `armv6l`/`armv7l` | Hardware auto-detect + light voice mode on 32-bit / `<1 GB` RAM |
+| **NVIDIA Jetson** (Thor/Orin/Xavier/Nano/TX/TK) | — | ✅ JetPack 5/6/7 native | JetPack 4 / TK1 (`glibc < 2.28`) uses Docker `node:22-bookworm` fallback |
+| **Android / Termux** | — | ✅ | `pkg install` path + light `edge-tts`-only voice |
 
-<sub>*Intel Macs: GitHub has retired Intel macOS runners; nammy-cli is pure JavaScript and
-installs normally on Intel Macs (`x64` is a supported target).</sub>
+<sub>*Note: on `windows-11-arm`, DPAPI timed out at `20s` during earlier `v2.5.6` CI (non-blocking). Private-repo CI runs on manual `workflow_dispatch` only (`$0` cost).</sub>
 
-**Node.js:** 20 · 22 · 24 (any ≥ 18 works) · **Distro note:** nammy-cli is pure
-JavaScript with zero native dependencies — if Node runs, nammy runs. Shell tools
-prefer `bash` (default on Kali, BlackArch, Ubuntu) and fall back to `/bin/sh`
-elsewhere. Install Node via `apt`/`pacman` or [nodesource](https://github.com/nodesource/distributions).
+### 1. Windows 7 / 8 / 10 / 11 (x64 & ARM64)
+```powershell
+# PowerShell (standard install — core + /nammy voice + CAD Python helpers)
+irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.ps1 | iex
+
+# Core-only (~1.1 MB dl / ~3.6 MB disk) or dry-run preview
+$env:NAMMY_SKIP_VOICE='1'; $env:NAMMY_SKIP_CAD='1'; irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.ps1 | iex
+$env:NAMMY_DRY_RUN='1'; irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.ps1 | iex
+```
+- **Command Prompt (`cmd.exe`)**: `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.ps1 | iex"`
+- **Shims & PATH**: installs to `%USERPROFILE%\.local\share\nammy-cli` with `.cmd`-only shims in `%USERPROFILE%\.local\bin` (safe under PowerShell `Restricted` policy) and adds to User `PATH` automatically.
+- **Voice & Desktop**: warm `edge_tts_worker.py` (`en-US-BrianMultilingualNeural`) + `faster-whisper` + `ffmpeg`/`ffplay`, virtual-mic bypass, Win32 UI Automation `ui-tree` / background Ghost Cursor / `PrintWindow` / `UpdateLayeredWindow` 60 FPS orb, `Ctrl+Space` PTT.
+- **Secrets**: encrypted at rest with **Windows DPAPI** (`DataProtectionScope::CurrentUser`).
+- **CAD / CAE**: full live COM bridges for **SOLIDWORKS**, **Siemens NX 2007+**, **CATIA V5**, **ANSYS v241**, **Abaqus**, plus multi-drive app discovery (including nested Blender 4.x).
+- **Update / Uninstall**: `nammy-cli update` (safe in-place atomic overlay + `repairUserShims`) · `nammy-cli uninstall [--dry-run|--yes|--purge]` (cleans shims & User `PATH`).
+- **Caveats**: elevated `(Admin)` windows, locked screens, and UAC prompts block automation from a standard user session. Custom GPU/Slate viewports (Unreal Editor, Blender viewport) ignore `WM_CHAR` — use adapter/CLI actions instead.
+
+### 2. macOS (Apple Silicon & Intel)
+```bash
+# Full install (core + /nammy neural voice)
+curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
+
+# Tiny core-only install
+curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash -s -- --core
+```
+- **Package manager**: Homebrew (`brew install python@3.12 ffmpeg`), user-space `~/.local/share/nammy-cli` + `~/.local/bin` (adds to `~/.zshrc` / `~/.zprofile` / `~/.bash_profile` / `fish`).
+- **Voice & Desktop**: warm `edge_tts_worker.py` + `faster-whisper` (`~/.nammy-cli/voice-env`), `avfoundation` mic capture, `screencapture` + `osascript` + `pbcopy`/`pbpaste` + `cliclick` (optional for mouse), `PyQt`/`systemTransparent` floating orb.
+- **Secrets**: stored locally in `~/.nammy-cli/auth.json` with strict mode `0600`.
+- **Update / Uninstall**: `nammy-cli update` · `nammy-cli uninstall [--dry-run|--yes|--purge]`.
+- **Caveats**: grant **Accessibility** and **Screen Recording** permissions in macOS System Settings for GUI control; locked screens block automation; Win32 COM CAD bridges (SOLIDWORKS/NX/CATIA) are Windows-only (use FreeCAD, Blender, KiCad, OpenSCAD, Mesh/2D).
+
+### 3. Ubuntu / Debian (22.04 / 24.04+)
+```bash
+curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
+# Core-only / dry-run / verbose:
+curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash -s -- --core
+```
+- **Package manager**: `apt-get` (quietly logged to `~/.nammy-cli/install.log`). Strictly isolated PEP-668-safe venv (`~/.nammy-cli/voice-env`, no `--system-site-packages` so ROS 2/system packages never conflict).
+- **Voice & Desktop**: PulseAudio/PipeWire first with automatic ALSA fallback; `grim`/`scrot`/`gnome-screenshot`, `wl-copy`/`xclip`, `notify-send`, **X11 (`wmctrl`, `xdotool`, `xprop`) + Wayland (`ydotool`, `wtype`, `hyprctl`, `swaymsg`)**, `GTK3+Cairo` RGBA orb.
+- **Update / Uninstall**: `nammy-cli update` · `nammy-cli uninstall [--dry-run|--yes|--purge]`.
+- **Caveats**: Wayland input requires compositor support / `ydotool` daemon running; X11 `ui-tree` is vision-only fallback. If `nammy` isn't found in the same terminal, run `export PATH="$HOME/.local/bin:$PATH"`.
+
+### 4. Kali Linux (rolling)
+```bash
+curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
+```
+- **Package manager**: `apt-get` (PEP-668-safe isolated venv `~/.nammy-cli/voice-env`).
+- **Extras**: includes built-in `kali-blackarch-authorized-lab` skill for setting up **local offline LLMs (Ollama / LM Studio)** for authorized testing & research labs, plus full shell/network/DevOps tools.
+- **Caveats**: same X11/Wayland notes as Ubuntu/Debian; `nammy` prints `export PATH="$HOME/.local/bin:$PATH"` if `~/.local/bin` wasn't on your parent shell `PATH`.
+
+### 5. BlackArch / Arch Linux (rolling)
+```bash
+curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
+# If your existing shell still says `nammy: command not found` (non-sudo installs):
+export PATH="$HOME/.local/bin:$PATH"
+```
+- **Package manager**: `pacman` (`ffmpeg`, `alsa-utils`, `python-pip`).
+- **Issue #11 fix (`v2.6.1`)**: updates `~/.bashrc` (creates if missing), `~/.bash_profile`, `~/.zprofile`, `~/.profile`, and `~/.config/fish/config.fish` (`fish_add_path`), **auto-links `/usr/local/bin/{nammy,nammy-cli}` when `sudo` is already cached** (e.g. right after `pacman` prompted) so `nammy` works immediately in the same terminal, and prints the exact `export PATH` one-liner when needed.
+- **Extras**: includes `kali-blackarch-authorized-lab` skill for local offline models on authorized security labs.
+- **Update / Uninstall**: `nammy-cli update` · `nammy-cli uninstall [--dry-run|--yes|--purge]` (also cleans owned `/usr/local/bin` symlinks when writable).
+
+### 6. Fedora / openSUSE / Alpine Linux (`musl`)
+```bash
+curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
+```
+- **Package managers**: auto-detects `dnf` (Fedora/RHEL), `zypper` (openSUSE), and `apk` (Alpine).
+- **Alpine / `musl` note**: automatically uses lightweight **`edge-tts`-only** voice mode (skips `faster-whisper`/`ctranslate2` because `musl` lacks prebuilt wheels; set `GROQ_API_KEY` or `OPENAI_API_KEY` for cloud Whisper STT).
+
+### 7. WSL (Windows Subsystem for Linux)
+```bash
+curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
+```
+- **Best setup**: use WSL `nammy-cli` for Linux coding, Docker, ROS 2, and Git workflows; run Windows PowerShell `nammy-cli` for Win32 GUI automation, microphone `/nammy`, and COM CAD (SOLIDWORKS / NX / CATIA / ANSYS).
+- **Caveats**: native Win32 desktop automation is not supported inside WSL (`desktop status` reports this transparently).
+
+### 8. Raspberry Pi (Pi 1 / Zero / Zero W / Zero 2 W / 3 / 4 / 5 / CM)
+```bash
+curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
+# Or ultra-light core-only (~3.6 MB disk) on SD cards:
+curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash -s -- --core
+```
+- **Architecture support**: `arm64` native, plus `armv6l` (unofficial Node.js builds) and `armv7l` tarballs auto-installed by `install.sh`.
+- **Voice & RAM**: Pi Zero / `armv6l` / `armv7l` / `<1 GB` RAM automatically switch to lightweight `edge-tts`-only voice (use `GROQ_API_KEY` / `OPENAI_API_KEY` for Whisper STT) and print a low-RAM `NODE_OPTIONS="--max-old-space-size=..."` tip.
+- **Hardware**: `nammy hardware [--json]` inspects model, thermals, throttling, RAM/swap, GPIO/I2C/SPI/UART/camera interfaces.
+
+### 9. NVIDIA Jetson (Thor / Orin / Xavier / Nano / TX1 / TX2 / TK1)
+```bash
+# JetPack 5 / 6 / 7 (glibc >= 2.28 — native):
+curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
+
+# JetPack 4 / TK1 (glibc < 2.28 — zero OS breakage via Docker):
+docker run -it --rm --net=host -e NVIDIA_API_KEY="$NVIDIA_API_KEY" \
+  -v "$HOME/.nammy-cli:/root/.nammy-cli" -v "$PWD:/work" -w /work node:22-bookworm \
+  bash -lc 'curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash && nammy'
+```
+- **Hardware & Robotics**: `nammy hardware [--json]` detects Jetson model, L4T/JetPack/CUDA stack, thermals, throttling, and CSI/I2C/SPI/UART/CAN interfaces alongside `nammy robotics` (ROS 2, URDF, MuJoCo, Isaac Sim).
+
+### 10. Android / Termux
+```bash
+pkg update -y && pkg install -y curl nodejs-lts
+curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash
+```
+- **Package manager**: auto-detects `pkg`; installs lightweight **`edge-tts`-only** voice (Termux lacks prebuilt `ctranslate2` wheels — set `GROQ_API_KEY` / `OPENAI_API_KEY` for Whisper STT).
+- **Open & Desktop**: uses `termux-open` for files/links; GUI desktop mouse/window control is unavailable on headless Android shells.
+
+**Node.js:** 20 · 22 · 24 (any ≥ 18 works) · **Shell note:** prefers `bash` and falls back to `/bin/sh` elsewhere. Install Node via `apt`/`pacman`/`brew`/`winget` or [nodesource](https://github.com/nodesource/distributions).
 
 ---
 
