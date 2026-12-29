@@ -16,7 +16,7 @@ stealing your mouse, verifies its own work, and delivers. Across every OS and ch
 [![Node](https://img.shields.io/badge/node-18%2B-339933.svg)](https://nodejs.org/)
 [![Platforms](https://img.shields.io/badge/Win%20%7C%20macOS%20%7C%20Linux%20%7C%20Pi%20%7C%20Jetson-blue.svg)](#-verified-platforms)
 
-[Quick Install](#-quick-install-10-seconds) · [Connect a Model](#-connect-a-model) · [Commands](#-command-reference) · [Security](SECURITY.md)
+[Quick Install](#-quick-install-10-seconds) · [Live Demos](#-real-live-demos--cad-cae-unreal-engine-gaming--web-ui) · [Voice & Desktop](#-unified-nammy--hands-free-voice-floating-orb--desktop-control) · [Connect a Model](#-connect-a-model) · [Commands](#-command-reference) · [IDE / MCP](#-connect-to-vs-code-cursor-windsurf-claude-cline-roo-continue-zed-antigravity-opencode-amazon-q-jetbrains--neovim) · [FAQ](#-troubleshooting--faq) · [Security](SECURITY.md)
 
 </div>
 
@@ -71,8 +71,8 @@ curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/ma
 ## What is nammy-cli?
 
 **`nammy-cli`** (`◈ ⟡ N a m m y - C L I ⟡ ◈`) is a full-spectrum **agentic terminal workbench**.
-Describe an outcome by keyboard or open-mic voice — it plans, orchestrates **94 registered tools**,
-**125 interactive slash commands**, **51 built-in skills** (plus opt-in **40 verified open-source packs** — `ECC`, `superpowers`, `gsd-core`, CodeRabbit, AAS 3.9k+, Unity/Godot/Unreal/Blender/KiCad MCP, UI/UX Pro Max, Vercel, Google Stitch, Android, Expo, Flutter, Microsoft, Anthropic, Scientific — **5,181+ auto-skills** & **415 agents** with `8 ms` warm matching), **23 app scaffolds**, **16 document types**,
+Describe an outcome by keyboard or open-mic voice — it plans, orchestrates **95 registered tools**,
+**125 interactive slash commands**, **51 built-in skills** (plus **9 opt-in ecosystem packs** covering `ECC`, `superpowers`, `gsd-core`, CodeRabbit, AAS 3.9k+, Unity/Godot/Unreal/Blender/KiCad MCP, UI/UX Pro Max, Vercel, Google Stitch, Android, Expo, Flutter, Microsoft, Anthropic, Scientific — **5,181+ auto-skills** & **415 agents** with `8 ms` warm matching), **23 app scaffolds**, **16 document types**,
 and an **elastic multi-agent swarm** covering software engineering, live **SOLIDWORKS / Siemens NX /
 ANSYS / Abaqus** CAD & CAE, **Isaac Sim / MuJoCo / ROS 2** robotics, **background desktop automation**,
 **neural voice interaction**, **CapCut/Canva-grade media editing**, **patent & IEEE/ACM research
@@ -97,7 +97,7 @@ No pipelines to configure. No plugins to hunt for. It just works.
 
 | Pillar | What You Get Out of the Box |
 |---|---|
-| ◎ **Unified `/nammy` Voice + Desktop Agent** | Combines **Skydive + Freefall + NOCA** in one command: open-mic continuous listening (optional `--wake`), `ffmpeg` `afftdn` noise cancellation, **hardware-tiered offline `faster-whisper`** (`tiny`/`base`/`small`) with `cpu_threads` & greedy live decoding (`beam=1`), **fast voice model switching** (skips slow reasoning endpoints on live voice turns), **Microsoft Multilingual Neural TTS** (30+ langs), **identical 60 FPS floating cosmic smoky starry logo orb across ALL OSes** (Windows `UpdateLayeredWindow`, Linux/RPi/Jetson `GTK3+Cairo` RGBA, macOS `PyQt`/`systemTransparent`), virtual-mic bypass, echo guard & live voice abort |
+| ◎ **Unified `/nammy` Voice + Desktop Agent** | Combines **Skydive + Freefall + NOCA** in one command: open-mic continuous listening (optional `--wake`), `ffmpeg` `afftdn -25dB` noise cancellation, `550ms` turn-taking, **hardware-tiered offline `faster-whisper`** (`tiny`/`base`/`small`) with `cpu_threads` & greedy live decoding (`beam=1`), **fast voice model switching**, **single-voice Microsoft Multilingual Neural TTS via warm `edge_tts_worker.py`** (`en-US-BrianMultilingualNeural`, zero dual-voice overlap, zero automatic robotic SAPI/pytts fallback), **60 FPS floating cosmic smoky starry logo orb across ALL OSes** (Windows `UpdateLayeredWindow`, Linux/RPi/Jetson `GTK3+Cairo` RGBA, macOS `PyQt`/`systemTransparent`), virtual-mic bypass, echo guard & live voice abort |
 | ⚡ **Two-Tier Zero-LLM Fast-Intent Engine** | Executes crisp single-step OS queries (`time`, `date`, `battery`, `cpu`/`ram`/`disk space`, `uptime`, `os version`, `running apps`, `screenshot`, `cad status`), **instant PDF/video intents** (`create a test pdf`, `open the pdf`/`documentation`, `animate <scene>`), **media & window controls** (`volume up/down`, `mute`, `play/pause`, `next/prev`, PipeWire `wpctl`/PulseAudio `pactl`/ALSA `amixer`, `show desktop`, `open windows`, `switch to <app>`), folders/sites, safe math, cross-OS app open/close (`xdg-open`/`termux-open`), and live **SOLIDWORKS COM** ops in milliseconds |
 | ◩ **Unified Multimodal (Image, Video & Audio)** | Drag/drop or paste local paths straight into normal chat! **Images** (`/image <path...>`, up to 8, auto vision routing), **Videos** (`/video <path> [prompt]`: `ffprobe` + scaled JPEG keyframes + offline `faster-whisper` audio transcript), and **Audio** (`/audio <path> [prompt]`: offline 90+ language timestamped transcript), plus `media` tool `analyze`/`transcribe` actions |
 | ⬢ **13 FPS Futuristic Live Crew & Multitasking** | Always-on **non-overlapping Mission Control strip** right above the prompt box with **8-frame cyber emblems, dual-tone neon palettes, class badges** (`[SWM]`/`[AGT]`/`[BOT]`/`[DMN]`/`[TSK]`/`[DOT]`), scanning laser borders, and unique per-role pulse visualizers (`75ms` / ~13.3 FPS modern, `125ms` conhost). **Preemptive `Ctrl+M` / `Enter` live steering** redirects active tasks immediately without queueing! Run `/ops`, `/inspect <id>`, `/bg`, `/tasks`, `/army --bg`, and `/bots run ... --bg` concurrently |
@@ -107,7 +107,7 @@ No pipelines to configure. No plugins to hunt for. It just works.
 | ⬢ **Universal CAD / CAE / EDA / 3D** | **Siemens NX 2007+ / Designcenter NX** (live GUI bridge w/ auto-reload, `save_part` safe overwrite, strict `script_validator`, `nx_mini_drone`, `nx_modern_cup`, lossless Parasolid `.x_t`), full **ANSYS v241** Workbench & multi-physics (`/ansys`: Discovery 2024 R1 GPU Explore `--run-script`, MAPDL, Fluent CFD/CHT/VOF, CFX, CFD-Post, Icepak, SystemCoupling FSI, optiSLang, Aqwa, Polyflow, ACP, Additive, Motion, FENSAP-ICE, TurboGrid, SIwave, Lumerical, EnSight, DPF), **SIMULIA Abaqus**, AutoCAD, Fusion 360, Inventor, Solid Edge, FreeCAD, Blender, OpenSCAD, KiCad, CATIA, Creo, Rhino, COMSOL, SALOME, Inkscape + pure-Python Mesh/2D |
 | ▤ **Cross-OS App Discovery & Single-Window Reuse** | Native indexing on **Windows** (`Get-StartApps`, `.lnk`, `App Paths`, dynamic `ANSYS Inc`, `shell:AppsFolder`), **macOS** (`.app` bundles & Chrome PWAs), and **Linux** (Snap, Flatpak, AppImage, `.desktop`, `gtk-launch`). Enforces **strict single-window reuse** across `apps` AND `bash` (blocks duplicate GUI spawns on Win/macOS/Linux while still allowing `/export=`, `--export`, `--headless`, `--batch`, `--version`, `--help`) |
 | ◈ **Smart 6-Domain Router, Hedge & Failover** | Always-on routing across **`vision`, `cad`, `coding`, `research`, `reasoning`, and `fast`** — 3-tier reliability sorting (skips dead `0/N` & flaky `<65%` endpoints), expires transient `500/502/503/504/529` in **2 min**, **fails over cleanly on socket drops** without poisoning cache, **speculative parallel hedge** (`8s` normal / `12s` heavy — races backup and aborts loser), `temp <= 0.30` accuracy cap, CAD/NX `.prt` copy guard + `PartLoadStatus` decoder + debug-churn stuck guard |
-| ◇ **Unified Harness, Self-Skills & Goal Mode** | Discovers `NAMMY.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `DEEPSEEK.md`, `KIMI.md`, `ZCODE.md`, `.cursorrules` & `.github/copilot-instructions.md`; **always-on auto-activating skills** across **45 built-in** + Claude/Gemini/Codex/Cursor/plugin skills; **GitHub open-source search & self-skill authoring/import** (`skill search-repos \| search-online \| create \| import-url \| verify-repo \| safe-clone \| scan-path`); **storage-aware auto-setup** (`setup`: 23 engines incl. `clamav`, `winget`/`choco`/`brew`/`apt`/`dnf`/`pacman`/`apk`/`zypper`/`pkg` + PEP 668 safe, free-disk disclosure & consent); **real Windows Defender / ClamAV + static malware/hook scan + quarantine clone** |
+| ◇ **Unified Harness, Self-Skills & Goal Mode** | Discovers `NAMMY.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `DEEPSEEK.md`, `KIMI.md`, `ZCODE.md`, `.cursorrules` & `.github/copilot-instructions.md`; **always-on auto-activating skills** across **51 built-in** + Claude/Gemini/Codex/Cursor/plugin skills; **GitHub open-source search & self-skill authoring/import** (`skill search-repos \| search-online \| create \| import-url \| verify-repo \| safe-clone \| scan-path`); **storage-aware auto-setup** (`setup`: 28 engines incl. `clamav`, `winget`/`choco`/`brew`/`apt`/`dnf`/`pacman`/`apk`/`zypper`/`pkg` + PEP 668 safe, free-disk disclosure & consent); **real Windows Defender / ClamAV + static malware/hook scan + quarantine clone** |
 | 🧠 **Adaptive Local RL & 3× `Ctrl+C`** | Background contextual-bandit learner (`/rl status \| train \| best`) improves local model selection and injects distilled failure lessons (never modifies remote LLM weights). `Ctrl+C` cancels the running task immediately on press 1 (including live voice abort) and exits cleanly on 3 consecutive presses |
 | ⬢ **Elastic Infinity Army, Bots & Dots** | Wave-batched multi-agent **`/swarm`** & **`/army`** (`--agents N`, `--parallel P`) running 4-phase Architect → Build → Verify → Fix workflows, **16 built-in persistent specialist bots** (`/bots` / `/grokbot`) plus custom bots, and ambient goal-watching **`/dots`** |
 | ⛭ **Robotics Sims & Edge SBCs** | **NVIDIA Isaac Sim**, Isaac Lab, **MuJoCo** (MJCF gen/validate), Gazebo, Webots, CoppeliaSim, RViz 2, Foxglove, PlotJuggler, MATLAB/Simulink, ROS 2 scaffolding, URDF/SDF validation, FK/IK/PID/torque math — built for **Raspberry Pi** and **NVIDIA Jetson** |
@@ -155,10 +155,10 @@ One command launches the complete **Skydive + Freefall + NOCA** runtime:
 
 **Built-in voice & safety engineering:**
 - **Open-mic default & real-time interrupt:** speak naturally without repeating a wake word. Say **`"stop"`**, **`"cancel"`**, **`"mute"`**, **`"unmute"`**, or **`"stop listening"`** mid-task for immediate control — or start a new instruction to steer live.
-- **Clean neural STT & zero hallucinations:** auto-skips virtual/loopback default mics, applies real-time `ffmpeg` `highpass=100` / `lowpass=7500` / `afftdn` noise reduction, runs a persistent warm **`faster-whisper`** offline worker with tuned `no_speech_threshold` / `log_prob_threshold` and silence/repetition hallucination filters.
-- **Human-like multilingual TTS:** powered by **Microsoft Multilingual Neural** (`edge-tts`, defaulting to `en-US-AndrewMultilingualNeural` with automatic native switching across 30+ languages & Hinglish, MP3 caching, and TTS echo suppression so the mic never hears itself). Offline fallbacks include Windows `System.Speech`, macOS `say`, and Linux `espeak-ng`.
-- **Cross-OS floating logo orb:** transparent icon-only bottom-center smoky starry orb synced live to agent state (`UpdateLayeredWindow` on Windows, native Tk orb on macOS/Linux).
-- **Hard Safety Gate & background isolation:** blocks passwords, payments, secrets, and destructive hotkeys (fails closed headless), enforces `obsId` TOCTOU freshness checks before mutating GUI actions, scans captured UI text for prompt injection, and records redacted audit logs to `~/.nammy-cli/desktop-audit.jsonl`.
+- **Clean neural STT & zero hallucinations:** auto-skips virtual/loopback default mics, applies real-time `ffmpeg` `highpass=f=85,lowpass=f=7600,afftdn=nf=-25:tn=1` noise reduction with `550ms` end-of-speech turn-taking, runs a persistent warm **`faster-whisper`** offline worker with tuned `no_speech_threshold` / `log_prob_threshold` and silence/repetition hallucination filters.
+- **Single-voice natural Microsoft Neural TTS:** powered by a persistent warm **`edge_tts_worker.py`** defaulting to flagship **`en-US-BrianMultilingualNeural`** (`2.0–5.9s` live, 5/5 `attempts: 1`, 3 jittered retries for WebSocket `1006` drops, sentence-chunk prefetch playback, `shapeForNaturalSpeech()`, `+3%` natural cadence via `NAMMY_TTS_RATE`, MP3 cache, and TTS echo suppression). Synchronous process-tree kill (`taskkill /T /F` / `SIGKILL`) + global playback mutex eliminate dual-voice overlap. Robotic OS TTS (`System.Speech` / `espeak-ng`) is **disabled by default** (opt-in only via `NAMMY_ALLOW_SYSTEM_TTS=1` or `NAMMY_TTS_ENGINE=system`; `--voice andrew` remains selectable).
+- **Cross-OS floating logo orb:** transparent icon-only bottom-center smoky starry orb synced live to agent state (`UpdateLayeredWindow` on Windows, `GTK3+Cairo` RGBA on Linux/RPi/Jetson, `PyQt`/`systemTransparent` on macOS).
+- **Hard DSH-parity Safety Gate, consent & Wayland parity:** per-app explicit user consent (`desktop-consent.json` via `consent-status|allow|revoke|reset`), **`allowForegroundControl` OFF by default** (`foreground-permission` — asks once before physical mouse/keyboard control), expanded UAC / `(Administrator)` / `LockApp` / `Windows Security` / `win+l` / `ctrl+shift+esc` guards, **cached `hasCmd` + Linux Wayland/X11 parity** (`ydotool`, `wtype`, `hyprctl`, `swaymsg`, `xprop`), `obsId` TOCTOU freshness checks, prompt-injection scanning, and redacted audit logs in `~/.nammy-cli/desktop-audit.jsonl`.
 
 ---
 
@@ -234,12 +234,23 @@ irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/inst
 powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.ps1 | iex"
 ```
 
-**Update anytime (directly inside the terminal — SHA-256 verified):**
+**Installer flags (storage plan printed with free-disk check before downloading):**
 ```bash
-nammy-cli update
-# or inside an interactive chat:
-/update
-# Mandatory /nammy neural voice stack (auto-installed by install.sh, install.ps1 & nammy-cli update; manual re-run anytime)
+# Linux/macOS/RPi/Jetson:
+curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash -s -- --core     # ~1.1 MB dl / ~3.6 MB disk
+curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash -s -- --dry-run  # preview storage, zero writes
+curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/main/install.sh | bash -s -- --verbose  # stream apt/pip logs live
+# Windows PowerShell env equivalents: NAMMY_SKIP_VOICE=1 | NAMMY_SKIP_CAD=1 | NAMMY_DRY_RUN=1 | NAMMY_VERBOSE=1
+```
+
+**Update or Uninstall anytime (SHA-256 verified, safe across all OSes):**
+```bash
+nammy-cli update                        # Atomic safe-overlay self-update (or `/update` in chat)
+nammy-cli update --check                # Check for a newer release without installing
+nammy-cli uninstall --dry-run           # Preview exact removals (install dir, shims, PATH)
+nammy-cli uninstall                     # Remove app & shims (keeps ~/.nammy-cli & user projects)
+nammy-cli uninstall --purge             # Also delete ~/.nammy-cli config, chats, cache & voice-env
+# Mandatory /nammy neural voice stack (auto-installed unless --core / NAMMY_SKIP_VOICE=1)
 nammy voice setup
 # Hardware-aware optional setup wizard (detects GPU/VRAM/RAM/disk — strictly opt-in!)
 nammy setup --check
@@ -250,7 +261,7 @@ nammy setup --pack local-ai-video   # Isolated PyTorch CUDA/MPS/ROCm + Diffusers
 
 > **Continuous execution & clean stop:** Tasks run continuously until complete (no default iteration/token/streak self-stops; opt-in caps via `NAMMY_CAP_TOKENS=1`, `NAMMY_STOP_ON_STREAK=1`, `NAMMY_CONTINUOUS=0`). Press **`Ctrl+C` once** to immediately stop the active task, `/nammy` voice listener, speech, and floating orb (press 3× to exit).
 
-The Windows installer checks for Node.js, prefers real Python 3.12 (skipping Microsoft Store stubs & newer 3.14 when 3.12 exists), installs `pywin32`, `pillow`, and `numpy` for SOLIDWORKS/CAD/Mesh, and **automatically installs the `/nammy` neural voice stack** (`faster-whisper` + `edge-tts` `en-US-AndrewMultilingualNeural` + `ffmpeg`/`ffplay`). `install.sh` and `nammy-cli update` do the same automatically on Linux/macOS/RPi/Jetson (isolated PEP-668-safe `~/.nammy-cli/voice-env`, lightweight `edge-tts`-only mode on ARMv6/ARMv7/Alpine `musl`/Termux/`<1 GB` RAM; set `NAMMY_SKIP_VOICE=1` only for CI/Docker).
+The Windows installer checks for Node.js, prefers real Python 3.12 (skipping Microsoft Store stubs & newer 3.14 when 3.12 exists), logs verbose `pip`/`winget` output quietly to `~/.nammy-cli/install.log`, installs `pywin32`, `pillow`, and `numpy` for SOLIDWORKS/CAD/Mesh, and **automatically installs the `/nammy` neural voice stack** (`faster-whisper` + `edge-tts` `en-US-BrianMultilingualNeural` + `ffmpeg`/`ffplay`). `install.sh` and `nammy-cli update` do the same automatically on Linux/macOS/RPi/Jetson (isolated PEP-668-safe & ROS-isolated `~/.nammy-cli/voice-env`, `--no-cache-dir`, lightweight `edge-tts`-only mode on ARMv6/ARMv7/Alpine `musl`/Termux/`<1 GB` RAM; set `--core` or `NAMMY_SKIP_VOICE=1` to skip).
 
 Prebuilt binaries & checksums are published under [Releases](https://github.com/namanharshwal/nammy-cli-releases/releases/latest) (`nammy-cli-dist.tar.gz`, `nammy-cli-dist.zip`, `SHA256SUMS.txt`).
 
@@ -418,9 +429,9 @@ nammy robotics sim-status                     # inspect Isaac Sim / MuJoCo / ROS
 
 ---
 
-## ⇄ Connect to VS Code, Cursor, Windsurf, Claude, Cline, Continue, Zed, JetBrains & Neovim
+## ⇄ Connect to VS Code, Cursor, Windsurf, Claude, Cline, Roo, Continue, Zed, Antigravity, OpenCode, Amazon Q, JetBrains & Neovim
 
-`nammy-cli` ships a built-in **MCP (Model Context Protocol, 2024-11-05) stdio server** (`nammy mcp serve`). Connect it in **one command** to give VS Code Copilot Agent, Cursor, Windsurf, Claude Desktop, Cline, Continue.dev, Zed, JetBrains, or Neovim full access to `nammy-cli`'s CAD/CAE (`nx`, `solidworks`, `ansys`, `abaqus`), background desktop control (`desktop click-element` / `ui-tree` / screenshots), Robotics (`isaac`, `mujoco`, `ros2`), Media Studio, Process Manager, Hardware, History, and Filesystem tools.
+`nammy-cli` ships a built-in **MCP (Model Context Protocol, 2024-11-05) stdio server** (`nammy mcp serve`). Connect it in **one command** to give **11 supported IDEs** (plus JetBrains, Neovim, Claude Code, and Codex CLI via snippet) full access to `nammy-cli`'s CAD/CAE (`nx`, `solidworks`, `ansys`, `abaqus`), background desktop control (`desktop click-element` / `ui-tree` / screenshots), Robotics (`isaac`, `mujoco`, `ros2`), Media Studio, Process Manager, Hardware, History, and Filesystem tools.
 
 ### 1. One-command auto-setup (merges safely, writes `.nammy.bak` backup)
 
@@ -430,12 +441,16 @@ nammy ide setup vscode              # VS Code User mcp.json (add --workspace for
 nammy ide setup cursor              # ~/.cursor/mcp.json
 nammy ide setup windsurf            # ~/.codeium/windsurf/mcp_config.json
 nammy ide setup claude              # Claude Desktop config
-nammy ide setup cline               # VS Code Cline / Roo Code
+nammy ide setup cline               # VS Code Cline
+nammy ide setup roo                 # Roo Code
 nammy ide setup continue            # Continue.dev (VS Code / JetBrains)
 nammy ide setup zed                 # Zed Editor context_servers
-nammy ide setup all                 # Configure all supported IDEs in one shot
+nammy ide setup antigravity         # Antigravity IDE MCP config
+nammy ide setup opencode            # OpenCode local MCP config
+nammy ide setup amazonq             # Amazon Q Developer MCP config
+nammy ide setup all                 # Configure all 11 supported IDEs in one shot
 
-# Expose ALL 94 tools (default exposes the 16 core engineering/OS/CAD/robotics tools):
+# Expose ALL 95 tools (default exposes the 16 core engineering/OS/CAD/robotics tools):
 nammy ide setup vscode --all
 ```
 
@@ -444,8 +459,9 @@ nammy ide setup vscode --all
 ```bash
 nammy ide config claude-code        # prints: claude mcp add nammy-cli -- nammy mcp serve
 nammy ide config codex              # prints TOML snippet for Codex CLI
+nammy ide config jetbrains          # prints mcpServers JSON snippet for JetBrains AI
 nammy ide config neovim             # prints Lua table for mcphub.nvim / avante.nvim
-nammy ide config vscode --all       # prints JSON snippet with all 94 tools
+nammy ide config vscode --all       # prints JSON snippet with all 95 tools
 ```
 
 **Manual VS Code (`.vscode/mcp.json`) snippet:**
@@ -491,12 +507,12 @@ nammy ide config vscode --all       # prints JSON snippet with all 94 tools
 | **Pinned Live Crew & Multitasking** | Non-overlapping animated panel above the prompt box (aligned zero-star bot/swarm/agent/daemon/task icons), `/ops` (`/live`), `/inspect`, `/bg`, `/tasks`, `--bg` wave armies |
 | **Live SOLIDWORKS & CATIA V5 COM** | Unsaved in-memory SOLIDWORKS docs (`Part1`) + pre-bound `sw_boilerplate` / `cad_math` + live CATIA V5 COM bridge (`src/tools/catia_live.js`) |
 | **Siemens NX 2007+ & ANSYS v241** | Designcenter NX discovery, `save_part` safe overwrite, bridge auto-reload, hardened `script_validator`, `nx_mini_drone`, `nx_modern_cup`, lossless `.x_t`, full ANSYS v241 & Abaqus |
-| **Background Ghost Cursor & NOCA** | `bind-app` scoped Win32 UIA/PostMessage/`TComboBox` `set-value`/`PrintWindow`, Chromium `WM_CHAR` guard, `obsId` TOCTOU checks, prompt-injection scan, Planner → Executor → Assessor DAG, Safety Gate, takeover guard |
+| **Background Ghost Cursor & NOCA** | `bind-app` scoped Win32 UIA/PostMessage/`TComboBox` `set-value`/`PrintWindow`, Chromium `WM_CHAR` guard, **DSH-parity per-app consent & `allowForegroundControl` OFF by default**, cached `hasCmd` + **Linux Wayland/X11 parity** (`ydotool`, `wtype`, `hyprctl`, `swaymsg`, `xprop`), `obsId` TOCTOU checks, prompt-injection scan, Planner → Executor → Assessor DAG, Safety Gate, takeover guard |
 | **Interactive CDP Browser & Search** | Zero-dep Chrome/Edge/Chromium/Brave CDP (`navigate`, `snapshot`, `click`, `fill`, `press`, `select`, `scroll`, `wait`, `tabs`, `eval`, `fullPage` `screenshot`, `cookies`) + DuckDuckGo/Bing RSS fallback |
 | **Cross-OS single-window reuse** | Normalized process matching across Win/macOS/Linux (`WizTree` ↔ `WizTree64.exe`, aliases, `.lnk`/`.desktop`), `apps` + `bash` duplicate GUI guard (headless/export flags allowed) |
-| **Smart router, failover & Harness** | 6-domain routing, `0/N` dead-model skip, 2-min transient `500/502/503/504/529` recovery, 5-backup / 95s failover budget, `ZERO-FAKE` guard, **always-on auto-skills** (45 built-in + Claude/Gemini/Codex/Cursor/plugin discovery), universal rule files, cross-chat sub-memories & `GOAL MODE GATE` |
+| **Smart router, failover & Harness** | 6-domain routing, `0/N` dead-model skip, 2-min transient `500/502/503/504/529` recovery, 5-backup / 95s failover budget, `ZERO-FAKE` guard, **always-on auto-skills** (51 built-in + 9 opt-in ecosystem packs + Claude/Gemini/Codex/Cursor/plugin discovery), universal rule files, cross-chat sub-memories & `GOAL MODE GATE` |
 | **Elastic Infinity Army, Bots & Dots** | `/swarm` & `/army` wave-batched parallel agents (distinct backup model retry), 16 built-in + custom `/bots` (`/grokbot`), ambient `/dots` watchers |
-| **Live `/` palette & prompt coach** | 124 slash commands with previews, inline ghost text (`Tab` / `Alt+S` / `→`), `/suggest`, `/enhance`, bracketed multi-line paste chips |
+| **Live `/` palette & prompt coach** | 125 slash commands with previews, inline ghost text (`Tab` / `Alt+S` / `→`), `/suggest`, `/enhance`, bracketed multi-line paste chips |
 | **56 themes, 21 fonts, 13 FX, 14 loaders** | `/theme` (clean exit restore), `/font` (raw preview + 14 TTF guides), `/fx` (`dna`, `tunnel`, `cube`, `spectrum`, `neural`, `aurora`, `tour`), `/loaders` |
 | **Productivity utilities** | `/calc` (zero-`eval` sci-calc & unit converter), `/notes`, `/bookmark`, `/focus` (`/pomodoro`), `/timer`, `/sysmon` |
 | **Full-stack scaffolds & Media** | 23 legacy + modern scaffolds (`static-web` → `nextjs`, `flutter`, `tauri`, `electron`) + `/media`, `/video`, `/photo` (FFmpeg/Pillow + AI gen) |
@@ -546,6 +562,28 @@ installs normally on Intel Macs (`x64` is a supported target).</sub>
 JavaScript with zero native dependencies — if Node runs, nammy runs. Shell tools
 prefer `bash` (default on Kali, BlackArch, Ubuntu) and fall back to `/bin/sh`
 elsewhere. Install Node via `apt`/`pacman` or [nodesource](https://github.com/nodesource/distributions).
+
+---
+
+## ⍰ Troubleshooting & FAQ
+
+- **Why is `/nammy` silent or showing `edge-tts` unreachable?** `v2.6.0` refuses to silently fall back to robotic Windows SAPI/David or `espeak-ng` so you always hear one consistent Microsoft Neural voice (`en-US-BrianMultilingualNeural`). Check internet access and `nammy voice status`, run `nammy voice setup` if missing, or explicitly opt into OS speech with `NAMMY_ALLOW_SYSTEM_TTS=1`.
+- **`nammy-cli update` says another copy is earlier on PATH?** Remove the duplicate copy reported in the warning (or put `~/.local/bin` first on `PATH`) so updates take effect everywhere.
+- **Want a tiny install without voice packages?** Re-run `install.sh` with `--core` (`~1.1 MB` download / `~3.6 MB` disk) or set `$env:NAMMY_SKIP_VOICE='1'` before `install.ps1`.
+- **How do I cleanly remove `nammy-cli`?** Run `nammy-cli uninstall --dry-run` to preview, `nammy-cli uninstall` to remove app + shims (keeps `~/.nammy-cli` and all project files), or `nammy-cli uninstall --purge` to wipe config/cache/voice-env too.
+- **Is `nammy-cli` safe on Raspberry Pi, Jetson, Kali, BlackArch, or low-RAM laptops?** Yes — ARMv6/ARMv7/Alpine `musl`/Termux/`<1 GB` RAM automatically switch to lightweight `edge-tts`-only voice mode, and `setup` discloses storage/RAM before installing any optional pack.
+- **Does `nammy-cli` hijack my physical mouse?** No — default mode is background app-scoped Ghost Cursor + UIA/PostMessage. Physical mouse/keyboard control (`allowForegroundControl`) is **OFF by default** and asks once per session.
+
+### Recent Releases
+
+| Version | Highlights |
+|---|---|
+| **`v2.6.0`** | Persistent warm `edge_tts_worker.py` (`en-US-BrianMultilingualNeural`, zero dual-voice overlap, zero auto SAPI/pytts fallback), `afftdn -25dB` + `550ms` turn-taking, cached `hasCmd` + Linux Wayland/X11 parity, full cross-OS `nammy-cli uninstall`, plus all `v2.5.7`/`v2.5.8` upgrades |
+| **`v2.5.8`** | Upfront Storage & Installation Plan + free-disk check, quiet logged installs (`--core`/`--dry-run`/`--verbose`), legacy `.git` migration, DSH-parity per-app consent & `allowForegroundControl` OFF by default |
+| **`v2.5.7`** | Bulletproof Windows `safe-overlay` self-updater (`retryFs`, `repairUserShims`, native `ZipFile` extract, stale sibling cleanup) |
+| **`v2.5.6`** | Cross-OS `BAD_APP_EXE_RE` filter inside `scanAllDrivesForExes()` (skips uninstallers/setup stubs on every OS) |
+| **`v2.5.5`** | Multi-drive `setup.js` CAD probes & `bash.js` silent `winget`/`choco`/`apt` CAD reinstall guards |
+| **`v2.5.4`** | All-drive portable EXE scanner, deep `findBlender()` (beats broken stubs), Windows `Uninstall` v3 index & `.blend`/`.lnk` auto-recovery |
 
 ---
 
