@@ -457,17 +457,79 @@ install_from_release_tarball() {
 }
 
 ensure_path_entry() {
-  case ":$PATH:" in *":$BIN_DIR:"*) return 0 ;; esac
+  ORIG_PATH="${ORIG_PATH:-$PATH}"
+  GLOBAL_LINKED=0
+  PATH_READY_NOW=0
+  case ":$ORIG_PATH:" in *":$BIN_DIR:"*) PATH_READY_NOW=1 ;; esac
   export PATH="$BIN_DIR:$PATH"
   local line='export PATH="$HOME/.local/bin:$PATH"'
-  for rc in "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.profile"; do
-    if [ -f "$rc" ] && grep -Fq '.local/bin' "$rc"; then continue; fi
-    if [ -f "$rc" ] || [ "$rc" = "$HOME/.profile" ]; then
+  local wrote_any=0
+  for rc in "$HOME/.bashrc" "$HOME/.bash_profile" "$HOME/.zshrc" "$HOME/.zprofile" "$HOME/.profile"; do
+    if [ -f "$rc" ]; then
+      if grep -Fq '.local/bin' "$rc"; then
+        wrote_any=1
+        continue
+      fi
       printf '\n# Added by nammy-cli installer\n%s\n' "$line" >> "$rc"
+      wrote_any=1
+    elif [ "$rc" = "$HOME/.profile" ]; then
+      printf '\n# Added by nammy-cli installer\n%s\n' "$line" >> "$rc"
+      wrote_any=1
     fi
   done
+  # Arch/BlackArch minimal bash setups may lack ~/.bashrc until created
+  if [ "$wrote_any" = "0" ] || [ ! -f "$HOME/.bashrc" ]; then
+    if [ ! -f "$HOME/.bashrc" ]; then
+      printf '\n# Added by nammy-cli installer\n%s\n' "$line" >> "$HOME/.bashrc"
+    fi
+  fi
+  # Fish shell support (popular on BlackArch/Arch/macOS)
+  if [ -d "$HOME/.config/fish" ] || command -v fish >/dev/null 2>&1; then
+    mkdir -p "$HOME/.config/fish"
+    local frc="$HOME/.config/fish/config.fish"
+    if [ ! -f "$frc" ] || ! grep -Fq '.local/bin' "$frc"; then
+      printf '\n# Added by nammy-cli installer\nfish_add_path "$HOME/.local/bin"\n' >> "$frc"
+    fi
+  fi
+  # If already root or sudo is cached (e.g. pacman/apt just prompted), link into /usr/local/bin
+  # so `nammy` & `nammy-cli` work IMMEDIATELY in this exact terminal without reloading PATH!
+  if [ -d /usr/local/bin ]; then
+    local can_usr_local=0
+    local use_sudo=""
+    if [ -w /usr/local/bin ]; then
+      can_usr_local=1
+    elif [ -n "${SUDO:-}" ] && $SUDO -n true >/dev/null 2>&1; then
+      can_usr_local=1
+      use_sudo="$SUDO"
+    fi
+    if [ "$can_usr_local" = "1" ]; then
+      local ok_links=1
+      for bname in nammy nammy-cli; do
+        local dest="/usr/local/bin/$bname"
+        if [ ! -e "$dest" ] && [ ! -L "$dest" ]; then
+          $use_sudo ln -sf "$INSTALL_DIR/bin/nammy" "$dest" 2>/dev/null || ok_links=0
+        elif [ -L "$dest" ]; then
+          local tgt
+          tgt="$(readlink "$dest" 2>/dev/null || true)"
+          case "$tgt" in
+            "$INSTALL_DIR"/*|*nammy-cli/bin/nammy)
+              $use_sudo ln -sf "$INSTALL_DIR/bin/nammy" "$dest" 2>/dev/null || ok_links=0
+              ;;
+            *) ok_links=0 ;;
+          esac
+        else
+          ok_links=0
+        fi
+      done
+      if [ "$ok_links" = "1" ]; then
+        GLOBAL_LINKED=1
+        PATH_READY_NOW=1
+      fi
+    fi
+  fi
 }
 
+if [ -z "${ORIG_PATH:-}" ]; then ORIG_PATH="$PATH"; fi
 if [ -n "$RELEASE_TARBALL_URL" ]; then
   install_from_release_tarball "$RELEASE_TARBALL_URL" || fail "Failed to install from $RELEASE_TARBALL_URL"
 else
@@ -546,6 +608,11 @@ if [ "$SKIP_VOICE" != "1" ]; then
   fi
 fi
 
+# Re-run ensure_path_entry silently if sudo got cached during apt/pacman voice install (BlackArch fix)
+if [ "${PATH_READY_NOW:-0}" = "0" ] && [ -n "${SUDO:-}" ] && $SUDO -n true >/dev/null 2>&1; then
+  ensure_path_entry
+fi
+
 # ---- Final verification & shadow check -------------------------------------
 RESOLVED_BIN="$(command -v nammy-cli 2>/dev/null || true)"
 INSTALLED_VER="$("$BIN_DIR/nammy-cli" --version 2>/dev/null | grep -E '^version ' | tail -n 1 || true)"
@@ -573,6 +640,11 @@ if [ "$TOTAL_MEM_MB" -gt 0 ] && [ "$TOTAL_MEM_MB" -le 1280 ]; then
   warn "Low-RAM SBC (${TOTAL_MEM_MB} MB): export NODE_OPTIONS=\"--max-old-space-size=${HEAP_MB}\""
 fi
 echo ""
+if [ "${PATH_READY_NOW:-0}" = "0" ]; then
+  printf "  ${YELLOW}⚠ Run ONCE in this terminal (or open a new terminal) so \`nammy\` is found:${NC}\n"
+  echo "    export PATH=\"\$HOME/.local/bin:\$PATH\""
+  echo ""
+fi
 printf "  ${BOLD}Quick Start${NC}\n"
 echo "    1. Free NVIDIA key : https://build.nvidia.com"
 echo "    2. Save key        : nammy login nvidia"

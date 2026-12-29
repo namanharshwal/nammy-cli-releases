@@ -10,8 +10,8 @@ Speak or type an outcome in plain language — `nammy-cli` routes to the best li
 runs zero-latency OS and live CAD actions, drives desktop apps in the background without
 stealing your mouse, verifies its own work, and delivers. Across every OS and chip you own.
 
-[![Release](https://img.shields.io/badge/release-v2.6.0-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
-[![Version](https://img.shields.io/badge/version-2.6.0-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
+[![Release](https://img.shields.io/badge/release-v2.6.1-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.6.1-6C63FF.svg)](https://github.com/namanharshwal/nammy-cli-releases)
 [![License](https://img.shields.io/badge/license-Commercial-red.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-18%2B-339933.svg)](https://nodejs.org/)
 [![Platforms](https://img.shields.io/badge/Win%20%7C%20macOS%20%7C%20Linux%20%7C%20Pi%20%7C%20Jetson-blue.svg)](#-verified-platforms)
@@ -50,7 +50,7 @@ curl -fsSL https://raw.githubusercontent.com/namanharshwal/nammy-cli-releases/ma
 
 **Update or Uninstall anytime:** `nammy-cli update` (direct SHA-256 self-update) · `nammy-cli uninstall --dry-run` (preview) · `nammy-cli uninstall` (keeps `~/.nammy-cli` chats/config) · `nammy-cli uninstall --purge` (removes config/voice-env too).
 
-> **What's New in `v2.6.0` (Single Microsoft Neural Voice, Natural Live Speech, Wayland Desktop Parity & Full `nammy-cli uninstall` + Includes All `v2.5.8`):** Eliminated **dual-voice overlap & automatic robotic SAPI/pytts fallback** with a **persistent warm `edge_tts_worker.py`** defaulting to flagship **`en-US-BrianMultilingualNeural`** (`2.0–5.9s`, 5/5 `attempts: 1`, replaces flaky Andrew 1006 drops), synchronous process-tree kill (`taskkill /T /F`), global playback mutex, jittered 3-retry recovery, sentence-chunk prefetch playback, stronger `afftdn -25dB` noise cancellation, faster `550ms` turn-taking, and natural human speech shaping · Added **cached `hasCmd` + Linux Wayland/X11 desktop parity** (`ydotool`, `wtype`, `hyprctl`, `swaymsg`, `xprop`) · Upgraded cross-OS **`nammy-cli uninstall`** (`--dry-run`, `--yes`, `--keep-config`, `--purge`, profile/User PATH cleanup, `.git`/npm guards) · Preserves all **`v2.5.7`/`v2.5.8` upgrades**: upfront storage plan + quiet installers (`--core`/`--dry-run`/`--verbose`), atomic Windows `safe-overlay` updater (`repairUserShims`), and **DSH-parity safety harness** (per-app consent + `allowForegroundControl` OFF by default).
+> **What's New in `v2.6.1` (Connect ANY API Key + Base URL in Settings & Issue #11 BlackArch/Linux PATH Fix):** Added **Settings → Connect API key & base URL** (and `/settings connect`, `/settings providers`, `/settings remove`, plus `/model`) with **15 presets** (incl. **AIMLAPI** `https://api.aimlapi.com/v1` / `alibaba/qwen3.7-max`, OpenRouter, Groq, DeepSeek, OpenAI, Together, Fireworks, Cerebras, Mistral, xAI, Claude, Gemini, Ollama, LM Studio), **one-paste `curl` snippet parser**, masked key input (`••••`), live `/models` browser, real test ping, and DPAPI/`0600` encrypted storage · Fixed **Issue #11** (`bash: nammy: command not found` on BlackArch/Arch Linux): updates `.bash_profile` + `fish` + links `/usr/local/bin` when sudo is cached, and prints an explicit `export PATH="$HOME/.local/bin:$PATH"` banner when needed · Includes all **`v2.6.0`** single Microsoft Neural voice (`en-US-BrianMultilingualNeural`), Wayland parity, `nammy-cli uninstall`, and **`v2.5.8`** upgrades.
 
 > **Distribution & Privacy:** Prebuilt, minified archives with published `SHA256SUMS.txt` (source repo is private). API keys stay strictly local (**Windows DPAPI** / POSIX `0600`). Zero telemetry.
 
@@ -578,6 +578,7 @@ elsewhere. Install Node via `apt`/`pacman` or [nodesource](https://github.com/no
 
 | Version | Highlights |
 |---|---|
+| **`v2.6.1`** | Settings **Connect API key & base URL** wizard (15 presets incl. AIMLAPI, one-paste `curl` parser, masked input, live `/models`, connection test, DPAPI/`0600` storage) & **Issue #11** BlackArch/Arch Linux PATH fix (`.bash_profile`, `fish`, cached-sudo `/usr/local/bin`, immediate reload hint) |
 | **`v2.6.0`** | Persistent warm `edge_tts_worker.py` (`en-US-BrianMultilingualNeural`, zero dual-voice overlap, zero auto SAPI/pytts fallback), `afftdn -25dB` + `550ms` turn-taking, cached `hasCmd` + Linux Wayland/X11 parity, full cross-OS `nammy-cli uninstall`, plus all `v2.5.7`/`v2.5.8` upgrades |
 | **`v2.5.8`** | Upfront Storage & Installation Plan + free-disk check, quiet logged installs (`--core`/`--dry-run`/`--verbose`), legacy `.git` migration, DSH-parity per-app consent & `allowForegroundControl` OFF by default |
 | **`v2.5.7`** | Bulletproof Windows `safe-overlay` self-updater (`retryFs`, `repairUserShims`, native `ZipFile` extract, stale sibling cleanup) |
